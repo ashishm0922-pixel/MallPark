@@ -1,0 +1,187 @@
+/* App.css - MallPark professional dashboard styling + dark mode */
+
+:root {
+  --mp-bg: #f4f6f9;
+  --mp-card-bg: #ffffff;
+  --mp-text: #212529;
+  --mp-border: #e9ecef;
+}
+
+body {
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ---------- Dark mode ---------- */
+body.dark-mode {
+  --mp-bg: #12161c;
+  --mp-card-bg: #1c222b;
+  --mp-text: #e9ecef;
+  --mp-border: #2a313c;
+  background-color: var(--mp-bg);
+}
+
+body.dark-mode .card,
+body.dark-mode .modal-content {
+  background-color: var(--mp-card-bg);
+  color: var(--mp-text);
+  border-color: var(--mp-border);
+}
+
+body.dark-mode .table {
+  --bs-table-bg: var(--mp-card-bg);
+  --bs-table-color: var(--mp-text);
+  --bs-table-striped-bg: #232a35;
+  --bs-table-hover-bg: #232a35;
+  --bs-table-hover-color: var(--mp-text);
+  --bs-table-border-color: var(--mp-border);
+}
+
+body.dark-mode .mallpark-navbar {
+  background-color: #1c222b !important;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+body.dark-mode .card-header {
+  background-color: #232a35 !important;
+  color: var(--mp-text);
+  border-color: var(--mp-border);
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+  background-color: #232a35;
+  color: var(--mp-text);
+  border-color: var(--mp-border);
+}
+
+body.dark-mode .form-control:disabled {
+  background-color: #1a1f27;
+}
+
+body.dark-mode .text-muted {
+  color: #9aa4b2 !important;
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+}
+
+.login-card {
+  border-radius: 16px;
+  animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Stats cards ---------- */
+.stats-card {
+  border-radius: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stats-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+.stats-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stats-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stats-label {
+  font-size: 0.8rem;
+}
+
+/* ---------- Parking grid ---------- */
+.parking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.parking-slot {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+.parking-slot:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.slot-available {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+.slot-occupied {
+  background: linear-gradient(135deg, #dc3545, #c0392b);
+}
+.slot-reserved {
+  background: linear-gradient(135deg, #0d6efd, #4361ee);
+}
+.slot-ev {
+  background: linear-gradient(135deg, #ffc107, #fd7e14);
+  color: #212529;
+}
+
+.slot-id {
+  font-size: 0.78rem;
+}
+.slot-icon {
+  font-size: 1.1rem;
+}
+
+.legend {
+  font-size: 0.85rem;
+}
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.mallpark-tabs .nav-link {
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .parking-grid {
+    grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+  }
+}

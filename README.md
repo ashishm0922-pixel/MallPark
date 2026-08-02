@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MallPark - Smart Mall Parking Management System
 
 A parking management system for mall staff and customers, built with React (Vite), Bootstrap 5, React Bootstrap, React Router DOM, React Icons, and Chart.js. Data is stored locally (seeded from JSON, persisted in the browser's localStorage) — no backend required.
@@ -53,3 +54,7 @@ src/
 
 - All data lives in the browser's localStorage after the first load (seeded from `Data/parkingData.json`). To reset demo data, clear your browser's localStorage for this site, or call `resetAllData()` from `src/Utils/storage.js`.
 - Pricing logic lives in `src/Utils/feeCalculator.js` if you want to change the rates.
+=======
+# MallPark
+A modern mall shopping web application built with React, featuring product browsing, category filtering, responsive UI, and an interactive shopping experience.
+>>>>>>> e9bc45cf4ba038b10786afe4a601d4965d67d0d2

@@ -1,0 +1,171 @@
+/* =========================================================
+   SmartPark AI — Dashboard & shared card/chart styling
+   ========================================================= */
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.dashboard-header h2 {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+.dashboard-header p {
+  font-size: 0.9rem;
+}
+
+.stat-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+.stat-tile {
+  padding: var(--space-4) var(--space-5);
+}
+.stat-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.stat-tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stat-tile-trend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: var(--radius-full);
+}
+.stat-tile-trend.up { color: var(--accent); background: rgba(16,185,129,.12); }
+.stat-tile-trend.down { color: var(--danger); background: rgba(239,68,68,.12); }
+
+.stat-tile-value {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.stat-tile-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.dashboard-chart-card {
+  padding: var(--space-5);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.card-header h3 {
+  font-size: 1rem;
+}
+
+.recent-activity-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+}
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  flex: 1;
+}
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child {
+  border-bottom: none;
+}
+.activity-item .dot {
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.activity-item-body {
+  flex: 1;
+  min-width: 0;
+}
+.activity-item-body strong {
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 2px;
+}
+.activity-item-body p {
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.activity-item time {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---- Chart tooltip (shared) ---- */
+.chart-tooltip {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 0.78rem;
+  min-width: 120px;
+}
+.chart-tooltip-label {
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  padding: 2px 0;
+}
+.chart-tooltip-row strong {
+  margin-left: auto;
+  color: var(--text);
+}
+
+@media (max-width: 1200px) {
+  .stat-tile-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .stat-tile-grid { grid-template-columns: 1fr; }
+}

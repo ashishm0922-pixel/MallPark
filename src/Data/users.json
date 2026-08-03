@@ -1,14 +1,5 @@
 [
-  {
-    "username": "admin",
-    "password": "admin123",
-    "role": "Admin",
-    "name": "Admin User"
-  },
-  {
-    "username": "staff",
-    "password": "staff123",
-    "role": "Staff",
-    "name": "Staff User"
-  }
+  { "id": "u_manager", "username": "manager", "password": "manager123", "role": "manager", "name": "Vikram Singh", "avatarColor": "#EF4444" },
+  { "id": "u_employee", "username": "employee", "password": "employee123", "role": "employee", "name": "Rahul Deshmukh", "avatarColor": "#3B82F6" },
+  { "id": "u_customer", "username": "customer", "password": "customer123", "role": "customer", "name": "Guest Customer", "avatarColor": "#10B981" }
 ]

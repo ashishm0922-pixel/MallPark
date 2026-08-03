@@ -1,0 +1,330 @@
+/* =========================================================
+   SmartPark AI — Parking Layout digital twin
+   ========================================================= */
+
+.parking-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.parking-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.parking-toolbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---- Floor tabs ---- */
+.floor-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+}
+.floor-tab {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.floor-tab.active {
+  color: #fff;
+}
+.floor-tab-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-md);
+  z-index: 0;
+  box-shadow: var(--shadow-glow-primary);
+}
+.floor-tab-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.2;
+}
+.floor-tab-content strong {
+  font-size: 0.9rem;
+}
+.floor-tab-content span {
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+.floor-tab-content em {
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.floor-tab.active .floor-tab-content em {
+  color: #fff !important;
+  opacity: 0.9;
+}
+
+.parking-floor-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.parking-floor-summary strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.parking-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.parking-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Grid canvas ---- */
+.parking-canvas {
+  padding: var(--space-5);
+  overflow-x: auto;
+}
+.parking-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 720px;
+}
+.parking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.parking-row-label {
+  width: 22px;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.parking-row-slots {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+}
+
+.parking-slot {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 26px;
+  border-radius: 7px;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.slot-type-icon {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  opacity: 0.85;
+}
+
+.slot-available { background: color-mix(in srgb, var(--slot-available) 22%, var(--surface)); color: var(--slot-available); }
+.slot-occupied { background: color-mix(in srgb, var(--slot-occupied) 26%, var(--surface)); color: #fecaca; }
+.slot-reserved { background: color-mix(in srgb, var(--slot-reserved) 26%, var(--surface)); color: #fde68a; }
+
+.slot-type-accessible.slot-available { box-shadow: inset 0 0 0 1.5px var(--slot-accessible); }
+.slot-type-ev.slot-available { box-shadow: inset 0 0 0 1.5px var(--slot-ev); }
+
+.parking-slot.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+.parking-slot.highlighted {
+  animation: pulseGlow 1s ease-in-out 3;
+  border-color: var(--primary);
+}
+
+/* ---- Slot details side panel ---- */
+.slot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.slot-panel-status {
+  display: flex;
+  gap: 8px;
+}
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.info-row-label {
+  color: var(--text-muted);
+  width: 120px;
+  flex-shrink: 0;
+}
+.info-row-value {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  flex: 1;
+}
+.slot-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.confirm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- Forms (assign / reserve / edit) ---- */
+.assign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.form-field input,
+.form-field select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--primary);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.recommendation-card {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.recommendation-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+.recommendation-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.recommendation-code {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.recommendation-slot strong {
+  display: block;
+  font-size: 0.92rem;
+}
+.recommendation-slot p {
+  font-size: 0.8rem;
+}
+.recommendation-meta {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.recommendation-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modal-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+.modal-footer-actions .btn-block {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .form-row { grid-template-columns: 1fr; }
+  .parking-legend { margin-left: 0; }
+}

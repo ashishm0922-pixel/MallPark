@@ -1,0 +1,40 @@
+import { motion } from 'framer-motion';
+import { FiLogIn, FiMapPin, FiCheckCircle, FiPieChart } from 'react-icons/fi';
+
+const STEPS = [
+  { icon: FiLogIn, title: 'Vehicle arrives', desc: 'An attendant checks in the vehicle with just a number plate and type.' },
+  { icon: FiMapPin, title: 'AI recommends a slot', desc: 'SmartPark AI instantly suggests the nearest available, best-fit slot.' },
+  { icon: FiCheckCircle, title: 'One-click assign', desc: 'The attendant confirms — the digital twin updates everywhere instantly.' },
+  { icon: FiPieChart, title: 'Insights compound', desc: 'Every entry and exit feeds live analytics for smarter mall operations.' },
+];
+
+export default function HowItWorks() {
+  return (
+    <section className="section" id="how-it-works">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">How SmartPark Works</span>
+          <h2>From arrival to insight in four steps</h2>
+        </div>
+        <div className="steps-row">
+          {STEPS.map((s, i) => (
+            <motion.div
+              key={s.title}
+              className="step-card"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.5, delay: i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="step-number">{i + 1}</div>
+              <div className="step-icon"><s.icon size={22} /></div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+              {i < STEPS.length - 1 && <span className="step-connector" aria-hidden="true" />}
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

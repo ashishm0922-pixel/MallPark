@@ -1,17 +1,22 @@
-import { FiCheckCircle, FiZap, FiBookmark } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiCheckCircle, FiZap, FiBookmark, FiClock, FiDollarSign } from 'react-icons/fi';
 import { useParking } from '../../context/ParkingContext';
 import GlassCard from '../../components/common/GlassCard';
 import AnimatedNumber from '../../components/common/AnimatedNumber';
+import { HOURLY_RATE, ADDITIONAL_HOURLY_RATE } from '../../constants';
+import { formatCurrency } from '../../utils/format';
 
-export default function AvailabilityPage() {
+export default function AvailabilityChargesPage() {
   const { floors, stats } = useParking();
+  const [hours, setHours] = useState(2);
+  const fee = hours <= 1 ? HOURLY_RATE : HOURLY_RATE + (hours - 1) * ADDITIONAL_HOURLY_RATE;
 
   return (
     <div className="customer-page">
       <div className="section-head" style={{ margin: '0 0 var(--space-6)', textAlign: 'left', maxWidth: 640 }}>
-        <span className="eyebrow">Live Availability</span>
-        <h2 style={{ fontSize: '1.5rem', margin: '10px 0 6px' }}>Parking availability right now</h2>
-        <p style={{ fontSize: '0.9rem' }}>Updated in real time as vehicles arrive and leave.</p>
+        <span className="eyebrow">Availability &amp; Charges</span>
+        <h2 style={{ fontSize: '1.5rem', margin: '10px 0 6px' }}>Live availability and simple pricing</h2>
+        <p style={{ fontSize: '0.9rem' }}>Updated in real time as vehicles arrive and leave — the same hourly rate applies across every floor.</p>
       </div>
 
       <div className="live-stats-grid" style={{ marginBottom: 'var(--space-6)' }}>
@@ -29,7 +34,7 @@ export default function AvailabilityPage() {
         </GlassCard>
       </div>
 
-      <div className="floor-availability-grid">
+      <div className="floor-availability-grid" style={{ marginBottom: 'var(--space-6)' }}>
         {floors.map((floor, i) => {
           const available = floor.slots.filter((s) => s.status === 'available').length;
           const pct = Math.round((available / floor.slots.length) * 100);
@@ -54,6 +59,37 @@ export default function AvailabilityPage() {
           );
         })}
       </div>
+
+      <div className="charges-grid">
+        <GlassCard className="charges-rate-card">
+          <FiClock size={22} color="var(--primary)" />
+          <strong>{formatCurrency(HOURLY_RATE)}</strong>
+          <span>First hour</span>
+        </GlassCard>
+        <GlassCard className="charges-rate-card" delay={0.06}>
+          <FiClock size={22} color="var(--accent)" />
+          <strong>{formatCurrency(ADDITIONAL_HOURLY_RATE)}</strong>
+          <span>Every additional hour</span>
+        </GlassCard>
+      </div>
+
+      <GlassCard hover={false} className="charges-calculator">
+        <div className="card-header"><h3><FiDollarSign size={16} /> Estimate your fee</h3></div>
+        <label className="form-field">
+          Parking duration: {hours} hour{hours > 1 ? 's' : ''}
+          <input
+            type="range"
+            min={1}
+            max={12}
+            value={hours}
+            onChange={(e) => setHours(Number(e.target.value))}
+          />
+        </label>
+        <div className="charges-result">
+          <span>Estimated total</span>
+          <strong>{formatCurrency(fee)}</strong>
+        </div>
+      </GlassCard>
     </div>
   );
 }

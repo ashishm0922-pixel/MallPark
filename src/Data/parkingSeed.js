@@ -1,4 +1,4 @@
-import { FLOORS, ROWS, SLOTS_PER_ROW, SLOT_STATUS } from '../constants';
+import { FLOORS, ROWS, SLOTS_PER_ROW, SLOT_STATUS, MAX_OCCUPANCY_RATIO, RESERVED_SHARE } from '../constants';
 import { generateId, randomInt, pick } from '../utils/id';
 import { randomVehicleNumber, randomOwnerName, randomModelFor, randomPhone } from './pools';
 import employeesSeed from './employees.json';
@@ -52,15 +52,16 @@ function makeVehicleForSlot({ floorId, slotId, forceEv, forceStatus, employeeId 
 
 /**
  * Builds the full initial floor/slot/vehicle state for the parking digital twin.
- * Occupancy is intentionally skewed so Level P2 runs "almost full" out of the box —
- * this feeds the live notification feed and gives judges an immediate "wow, it's alive" read.
+ * Occupancy is intentionally varied by floor (Ground busiest, P3 quietest) but every
+ * floor is hard-capped at MAX_OCCUPANCY_RATIO (70%) so the mall never reads as "100% full."
  */
 export function buildInitialParkingState() {
   const vehicles = {};
   const floors = FLOORS.map((floor) => {
-    // Ground stays comfortably open, P1 moderate, P2 nearly full, P3 quiet (fewer visitors upstairs)
-    const occupancyTarget = { ground: 0.5, p1: 0.62, p2: 0.9, p3: 0.38 }[floor.id] ?? 0.55;
-    const reservedTarget = 0.06;
+    // Ground stays busiest, P1 moderate, P2 busy-but-not-full, P3 quiet — all capped below 70%.
+    const rawTarget = { ground: 0.62, p1: 0.55, p2: 0.66, p3: 0.4 }[floor.id] ?? 0.5;
+    const occupancyTarget = Math.min(rawTarget, MAX_OCCUPANCY_RATIO);
+    const reservedTarget = RESERVED_SHARE;
 
     const slots = [];
     ROWS.forEach((row) => {

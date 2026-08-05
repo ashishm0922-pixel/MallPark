@@ -10,7 +10,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const fallback = user.role === 'customer' ? '/customer/availability' : '/app/dashboard';
+    const fallback = user.role === 'customer' ? '/customer/overview' : user.role === 'manager' ? '/app/analytics' : '/app/dashboard';
     return <Navigate to={fallback} replace />;
   }
 

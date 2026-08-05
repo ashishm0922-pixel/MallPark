@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiGrid, FiCreditCard, FiMapPin, FiTag, FiClock, FiMap, FiZap } from 'react-icons/fi';
+import { FiLayers, FiMapPin, FiTag, FiZap } from 'react-icons/fi';
 import { CUSTOMER_NAV_ITEMS } from '../../constants';
 import { useUI } from '../../context/UIContext';
 
-const ICONS = { Grid: FiGrid, Wallet: FiCreditCard, Locate: FiMapPin, Ticket: FiTag, Clock: FiClock, Map: FiMap };
+const ICONS = { Layers: FiLayers, Locate: FiMapPin, Ticket: FiTag };
 
 export default function CustomerSidebar() {
   const { mobileSidebarOpen, closeMobileSidebar } = useUI();

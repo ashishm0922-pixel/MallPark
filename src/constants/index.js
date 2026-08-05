@@ -37,25 +37,24 @@ export const ROLES = {
 export const HOURLY_RATE = 40; // ₹ first hour
 export const ADDITIONAL_HOURLY_RATE = 30; // ₹ every additional hour
 
+// Occupancy guardrails — the digital twin should always read as "busy but never full."
+export const MAX_OCCUPANCY_RATIO = 0.7; // occupied slots never exceed 70% of a floor/the mall
+export const RESERVED_SHARE = 0.06; // reserved stays a small, realistic slice (~6%)
+
 export const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'Grid', path: '/app/dashboard', roles: ['employee', 'manager'] },
+  { id: 'dashboard', label: 'Dashboard', icon: 'Grid', path: '/app/dashboard', roles: ['employee'] },
   { id: 'layout', label: 'Parking Layout', icon: 'Layout', path: '/app/parking', roles: ['employee', 'manager'] },
   { id: 'search', label: 'Vehicle Search', icon: 'Search', path: '/app/search', roles: ['employee', 'manager'] },
-  { id: 'find', label: 'Find Vehicle', icon: 'Locate', path: '/app/find', roles: ['employee', 'manager'] },
   { id: 'analytics', label: 'Analytics', icon: 'Chart', path: '/app/analytics', roles: ['employee', 'manager'] },
   { id: 'employees', label: 'Employees', icon: 'Users', path: '/app/employees', roles: ['manager'] },
   { id: 'notifications', label: 'Notifications', icon: 'Bell', path: '/app/notifications', roles: ['employee', 'manager'] },
   { id: 'settings', label: 'Settings', icon: 'Settings', path: '/app/settings', roles: ['employee', 'manager'] },
-  { id: 'help', label: 'Help', icon: 'Help', path: '/app/help', roles: ['employee', 'manager'] },
 ];
 
 export const CUSTOMER_NAV_ITEMS = [
-  { id: 'availability', label: 'Availability', icon: 'Grid', path: '/customer/availability' },
-  { id: 'charges', label: 'Parking Charges', icon: 'Wallet', path: '/customer/charges' },
+  { id: 'overview', label: 'Availability & Charges', icon: 'Layers', path: '/customer/overview' },
   { id: 'find', label: 'Find My Car', icon: 'Locate', path: '/customer/find' },
   { id: 'ticket', label: 'Digital Ticket', icon: 'Ticket', path: '/customer/ticket' },
-  { id: 'history', label: 'Parking History', icon: 'Clock', path: '/customer/history' },
-  { id: 'navigation', label: 'Mall Navigation', icon: 'Map', path: '/customer/navigation' },
 ];
 
 export const CHART_COLORS = {

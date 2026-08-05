@@ -5,7 +5,7 @@ import { FiZap, FiUser, FiLock, FiArrowRight, FiBriefcase, FiShield, FiShoppingB
 import { useAuth } from '../context/AuthContext';
 
 const ROLE_TABS = [
-  { id: 'employee', label: 'Employee', icon: FiBriefcase, hint: 'employee / employee123' },
+  { id: 'employee', label: 'Employee', icon: FiBriefcase, hint: 'rahul / rahul1234 or priya / priya1234' },
   { id: 'manager', label: 'Manager', icon: FiShield, hint: 'manager / manager123' },
   { id: 'customer', label: 'Customer', icon: FiShoppingBag, hint: 'customer / customer123' },
 ];
@@ -25,7 +25,9 @@ export default function LoginPage() {
   function redirectAfterLogin(loggedRole) {
     const from = location.state?.from?.pathname;
     if (from) return navigate(from, { replace: true });
-    navigate(loggedRole === 'customer' ? '/customer/availability' : '/app/dashboard', { replace: true });
+    const destination =
+      loggedRole === 'customer' ? '/customer/overview' : loggedRole === 'manager' ? '/app/analytics' : '/app/dashboard';
+    navigate(destination, { replace: true });
   }
 
   function handleSubmit(e) {
@@ -45,7 +47,7 @@ export default function LoginPage() {
 
   function handleGuest() {
     loginAsGuestCustomer();
-    navigate('/customer/availability', { replace: true });
+    navigate('/customer/overview', { replace: true });
   }
 
   return (

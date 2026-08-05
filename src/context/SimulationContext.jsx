@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useParking } from './ParkingContext';
 import { useNotifications } from './NotificationContext';
-import { SLOT_STATUS } from '../constants';
+import { SLOT_STATUS, MAX_OCCUPANCY_RATIO } from '../constants';
 import { pick, randomInt } from '../utils/id';
 
 const SimulationContext = createContext(null);
@@ -24,27 +24,38 @@ export function SimulationProvider({ children }) {
   const timeoutRef = useRef(null);
 
   const performRandomAction = useCallback(() => {
-    const { floors: curFloors, vehicles: curVehicles } = stateRef.current;
-    const occupiedSlots = curFloors.flatMap((f) => f.slots.filter((s) => s.status === SLOT_STATUS.OCCUPIED));
-    const availableSlots = curFloors.flatMap((f) => f.slots.filter((s) => s.status === SLOT_STATUS.AVAILABLE));
+    const { floors: curFloors } = stateRef.current;
+    const allSlots = curFloors.flatMap((f) => f.slots);
+    const total = allSlots.length;
+    const occupiedSlots = allSlots.filter((s) => s.status === SLOT_STATUS.OCCUPIED);
+    const availableSlots = allSlots.filter((s) => s.status === SLOT_STATUS.AVAILABLE);
+    const occupancyRatio = total ? occupiedSlots.length / total : 0;
 
-    // Favor exits slightly when very full, entries when emptier, to breathe naturally
-    const occupancyRatio = occupiedSlots.length / Math.max(1, occupiedSlots.length + availableSlots.length);
-    const shouldExit = occupiedSlots.length > 0 && (occupancyRatio > 0.8 ? Math.random() < 0.65 : Math.random() < 0.4);
+    // Hard ceiling: the mall should always read "busy but never full" — occupied never
+    // crosses MAX_OCCUPANCY_RATIO (70%). Once at/above the cap we only ever free up slots.
+    const atCap = occupancyRatio >= MAX_OCCUPANCY_RATIO;
+    const shouldExit =
+      occupiedSlots.length > 0 && (atCap || (occupancyRatio > 0.55 ? Math.random() < 0.6 : Math.random() < 0.35));
 
-    if (shouldExit && occupiedSlots.length) {
+    if (shouldExit) {
       const slot = pick(occupiedSlots);
       markExit(slot.id);
       setTickCount((c) => c + 1);
       return;
     }
 
-    if (availableSlots.length) {
+    if (!atCap && availableSlots.length) {
       const vehicleType = pick(VEHICLE_TYPES_FOR_SIM);
       const rec = recommendSlot({ vehicleType });
       if (rec) {
-        assignVehicle({ vehicleType, expectedDuration: randomInt(1, 5), slotId: rec.slotId });
-        setTickCount((c) => c + 1);
+        const recFloor = curFloors.find((f) => f.id === rec.floorId);
+        const recFloorOccupied = recFloor?.slots.filter((s) => s.status === SLOT_STATUS.OCCUPIED).length ?? 0;
+        const recFloorRatio = recFloor ? recFloorOccupied / recFloor.slots.length : 0;
+        // Also guard the specific floor being assigned into, not just the mall-wide average.
+        if (recFloorRatio < MAX_OCCUPANCY_RATIO) {
+          assignVehicle({ vehicleType, expectedDuration: randomInt(1, 5), slotId: rec.slotId });
+          setTickCount((c) => c + 1);
+        }
       }
     }
   }, [assignVehicle, markExit, recommendSlot]);

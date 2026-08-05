@@ -1,15 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  FiGrid, FiLayout, FiSearch, FiMapPin, FiBarChart2, FiUsers, FiBell, FiSettings, FiHelpCircle, FiChevronsLeft, FiZap,
+  FiGrid, FiLayout, FiSearch, FiBarChart2, FiUsers, FiBell, FiSettings, FiChevronsLeft, FiZap,
 } from 'react-icons/fi';
 import { NAV_ITEMS } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 import { useUI } from '../../context/UIContext';
 
 const ICONS = {
-  Grid: FiGrid, Layout: FiLayout, Search: FiSearch, Locate: FiMapPin, Chart: FiBarChart2,
-  Users: FiUsers, Bell: FiBell, Settings: FiSettings, Help: FiHelpCircle,
+  Grid: FiGrid, Layout: FiLayout, Search: FiSearch, Chart: FiBarChart2,
+  Users: FiUsers, Bell: FiBell, Settings: FiSettings,
 };
 
 export default function Sidebar() {

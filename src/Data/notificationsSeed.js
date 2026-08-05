@@ -29,8 +29,8 @@ export function initialNotifications() {
     {
       id: generateId('ntf'),
       type: 'capacity',
-      title: 'Level P2 Almost Full',
-      message: 'P2 has reached 90% occupancy. Consider redirecting incoming vehicles to P1 or P3.',
+      title: 'Level P2 Running Busy',
+      message: 'P2 has crossed 65% occupancy. Consider redirecting incoming vehicles to P1 or P3.',
       timestamp: minsAgo(6),
       read: false,
     },

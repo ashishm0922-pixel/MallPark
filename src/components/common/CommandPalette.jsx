@@ -27,16 +27,18 @@ export default function CommandPalette() {
 
   const staticCommands = useMemo(() => {
     const base = [
-      { id: 'go-dashboard', label: 'Go to Dashboard', icon: FiGrid, action: () => navigate('/app/dashboard') },
       { id: 'go-layout', label: 'Go to Parking Layout', icon: FiLayout, action: () => navigate('/app/parking') },
-      { id: 'go-find', label: 'Find My Car', icon: FiMapPin, action: () => navigate('/app/find') },
+      { id: 'go-search', label: 'Go to Vehicle Search', icon: FiMapPin, action: () => navigate('/app/search') },
       { id: 'go-analytics', label: 'Go to Analytics', icon: FiBarChart2, action: () => navigate('/app/analytics') },
       { id: 'go-notifications', label: 'Go to Notifications', icon: FiBell, action: () => navigate('/app/notifications') },
       { id: 'go-settings', label: 'Go to Settings', icon: FiSettings, action: () => navigate('/app/settings') },
       { id: 'demo', label: presentationMode ? 'Stop Presentation Mode' : 'Start Presentation Mode', icon: FiZap, action: togglePresentation },
     ];
+    if (user?.role === 'employee') {
+      base.unshift({ id: 'go-dashboard', label: 'Go to Dashboard', icon: FiGrid, action: () => navigate('/app/dashboard') });
+    }
     if (user?.role === 'manager') {
-      base.splice(5, 0, { id: 'go-employees', label: 'Go to Employees', icon: FiUsers, action: () => navigate('/app/employees') });
+      base.splice(1, 0, { id: 'go-employees', label: 'Go to Employees', icon: FiUsers, action: () => navigate('/app/employees') });
     }
     return base;
   }, [navigate, togglePresentation, presentationMode, user]);

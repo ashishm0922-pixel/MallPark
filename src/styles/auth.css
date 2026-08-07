@@ -1,48 +1,13 @@
 /* =========================================================
-   SmartPark AI — Auth / Login
+   Smartpark — Login (now embedded in the landing page's Hero
+   section via components/landing/HeroLoginPanel.jsx, instead of a
+   separate full-page "/login" route). The old .auth-page/.auth-bg/
+   .auth-blob full-viewport wrapper styles were removed since this
+   card now lives inside the Hero's own section background, not on
+   its own page. .auth-brand was removed too — the panel no longer
+   repeats the site brand/logo since it's already shown in
+   PublicNavbar right above it on the same page.
    ========================================================= */
-
-.auth-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  padding: var(--space-5);
-  background: var(--bg);
-}
-
-.auth-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.auth-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.5;
-}
-.auth-blob-1 {
-  width: 480px; height: 480px;
-  background: var(--primary);
-  top: -140px; left: -120px;
-  animation: float 9s ease-in-out infinite;
-}
-.auth-blob-2 {
-  width: 420px; height: 420px;
-  background: var(--purple);
-  bottom: -160px; right: -100px;
-  animation: float 11s ease-in-out infinite reverse;
-}
-.auth-blob-3 {
-  width: 320px; height: 320px;
-  background: var(--accent);
-  top: 40%; left: 60%;
-  opacity: 0.25;
-  animation: float 7s ease-in-out infinite;
-}
 
 .auth-card {
   position: relative;
@@ -54,16 +19,12 @@
   box-shadow: var(--shadow-lg);
 }
 
-.auth-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: var(--space-5);
-  font-size: 1.05rem;
-}
-
-.auth-card h1 {
-  font-size: 1.6rem;
+/* Replaces the old ".auth-card h1" rule — this panel now renders its heading
+   as an <h2> (className="auth-card-title"), not an <h1>, since the Hero
+   section already has its own <h1> (.hero-title) on the same page and a
+   page should only have one <h1>. */
+.auth-card-title {
+  font-size: 1.5rem;
   margin-bottom: 6px;
 }
 .auth-subtitle {
@@ -95,6 +56,24 @@
   background: var(--surface);
   color: var(--primary);
   box-shadow: var(--shadow-sm);
+}
+
+/* Wraps whichever tab's content is currently showing (the Employee/Manager
+   sign-in form, OR the shorter guest-only Customer view — see
+   HeroLoginPanel.jsx's role === 'customer' branch). Employee/Manager render
+   two fields + a button + a demo-credentials hint, which is naturally taller
+   than the Customer tab's one line of copy + one button. Without this, the
+   whole card would visibly shrink/grow height every time you switched tabs.
+   min-height is sized to match the taller Employee/Manager form (roughly:
+   2 fields ~41px each + button ~42px + hint ~20px + 3 gaps of 14px), with a
+   little buffer; flex + justify-content: center then vertically centers the
+   shorter Customer content within that same fixed space instead of leaving
+   it stuck at the top with dead space below it. */
+.auth-role-content {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .auth-form {
@@ -143,4 +122,14 @@
   padding: 2px 6px;
   border-radius: 4px;
   color: var(--text-secondary);
+}
+
+/* Copy shown above the guest button on the Customer tab (see HeroLoginPanel.jsx) —
+   styled to match .auth-subtitle's tone so it reads as part of the same card,
+   not a separate/boxed callout. */
+.auth-guest-copy {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 4px;
 }

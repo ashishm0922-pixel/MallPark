@@ -1,4 +1,4 @@
-# SmartPark AI
+# Smartpark
 
 **Intelligent Digital Twin for Mall Parking Management**
 

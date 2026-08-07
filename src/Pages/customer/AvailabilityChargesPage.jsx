@@ -1,3 +1,22 @@
+/**
+ * AvailabilityChargesPage — rendered at "/customer/overview" (see App.jsx), and is also the default
+ * redirect target for the bare "/customer" route (`<Route index element={<Navigate to="overview" />} />`).
+ * Guarded by `<ProtectedRoute allowedRoles={['customer']}>` on the parent "/customer" route, so only
+ * the "customer" role (or a guest customer) can view it.
+ *
+ * Purpose: the customer-facing home screen combining two things that were originally separate pages
+ * (per project history: "Merge customer Availability+Charges into one page") — (1) live slot
+ * availability per floor with simple ring-chart visuals, and (2) the mall's hourly parking rates plus
+ * an interactive slider to estimate a parking fee before arriving.
+ *
+ * Key dependencies:
+ *   - useParking() from ParkingContext.jsx — `floors` (live per-floor slot arrays) and `stats`
+ *     (`available`, `evAvailable`, `reserved`, all computed live by that context's computeStats()).
+ *   - HOURLY_RATE / ADDITIONAL_HOURLY_RATE from constants.js — the flat pricing rules used both for
+ *     the rate cards and the fee estimator below.
+ *   - AnimatedNumber (components/common/) — animates a number counting up/down when it changes.
+ *   - GlassCard (components/common/) for card styling throughout.
+ */
 import { useState } from 'react';
 import { FiCheckCircle, FiZap, FiBookmark, FiClock, FiDollarSign } from 'react-icons/fi';
 import { useParking } from '../../context/ParkingContext';
@@ -7,8 +26,12 @@ import { HOURLY_RATE, ADDITIONAL_HOURLY_RATE } from '../../constants';
 import { formatCurrency } from '../../utils/format';
 
 export default function AvailabilityChargesPage() {
+  // floors: live per-floor slot layout, used below to compute per-floor availability %.
+  // stats: live mall-wide metrics (available/evAvailable/reserved slot counts) from ParkingContext.computeStats().
   const { floors, stats } = useParking();
-  const [hours, setHours] = useState(2);
+  const [hours, setHours] = useState(2); // slider value for the "estimate your fee" calculator, in hours
+  // Fee estimation mirrors the same first-hour-then-additional-hours pricing model used for real charges
+  // (see calculateFee() in utils/format.js): first hour is flat HOURLY_RATE, each hour after that adds ADDITIONAL_HOURLY_RATE.
   const fee = hours <= 1 ? HOURLY_RATE : HOURLY_RATE + (hours - 1) * ADDITIONAL_HOURLY_RATE;
 
   return (
@@ -36,12 +59,16 @@ export default function AvailabilityChargesPage() {
 
       <div className="floor-availability-grid" style={{ marginBottom: 'var(--space-6)' }}>
         {floors.map((floor, i) => {
+          // Percentage of this specific floor's slots that are currently free (used to size the ring below).
           const available = floor.slots.filter((s) => s.status === 'available').length;
           const pct = Math.round((available / floor.slots.length) * 100);
           return (
             <GlassCard key={floor.id} delay={i * 0.05} className="floor-availability-card">
               <div className="card-header"><h3>{floor.label}</h3></div>
               <div className="floor-availability-ring">
+                {/* Hand-drawn circular progress ring: a full gray background circle plus a colored
+                    foreground circle whose visible arc length (strokeDasharray) is proportional to `pct`.
+                    264 ≈ circumference of the r=42 circle (2 * π * 42), so `(pct/100) * 264` is the arc length. */}
                 <svg viewBox="0 0 100 100" width="90" height="90">
                   <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-2)" strokeWidth="10" />
                   <circle

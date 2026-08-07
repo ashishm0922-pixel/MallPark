@@ -1,16 +1,35 @@
-import { useState } from 'react';
+/**
+ * SettingsPage — rendered at "/app/settings" (see App.jsx). No extra role guard beyond the outer
+ * `allowedRoles={['employee', 'manager']}` on "/app", so both employees and managers can view it.
+ *
+ * Purpose: lets the signed-in staff member view their profile / log out, and adjust app-wide
+ * appearance & accessibility preferences (dark mode, high contrast, reduce motion, text size,
+ * interface language) plus per-category notification toggles.
+ *
+ * Key dependencies:
+ *   - useTheme() from ThemeContext.jsx — `settings` (theme, highContrast, fontScale, reduceMotion,
+ *     language, notifPrefs) is persisted to localStorage and applied to the document via that
+ *     context's effect; `toggleTheme()` flips dark/light, `updateSettings(patch)` merges partial changes.
+ *   - useAuth() from AuthContext.jsx — `user` for the profile card, `logout()` to sign out.
+ *   - `settings.notifPrefs` (entry/exit/vip/capacity toggles below) is read directly by
+ *     context/NotificationContext.jsx's `notify()` to decide whether to actually record/toast a
+ *     notification of that category — these switches are wired to real behavior, not just UI.
+ */
 import { FiSun, FiMoon, FiGlobe, FiEye, FiBell, FiUser, FiLogOut } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import GlassCard from '../components/common/GlassCard';
 import { initials } from '../utils/format';
 
+// Static list of selectable interface languages (demo only — no actual translation is applied).
 const LANGUAGES = [
   { id: 'en', label: 'English' },
   { id: 'hi', label: 'हिन्दी (Hindi)' },
   { id: 'mr', label: 'मराठी (Marathi)' },
 ];
 
+// Small reusable row: a label/description on the left and an on/off switch on the right.
+// Used throughout this page for every boolean setting.
 function ToggleRow({ label, description, checked, onChange }) {
   return (
     <div className="settings-row">
@@ -31,9 +50,10 @@ function ToggleRow({ label, description, checked, onChange }) {
 }
 
 export default function SettingsPage() {
+  // settings: persisted appearance/accessibility prefs from ThemeContext (localStorage-backed).
+  // toggleTheme/updateSettings: mutators that also update the <html> element's data-attributes (see ThemeContext.jsx).
   const { settings, toggleTheme, updateSettings } = useTheme();
   const { user, logout } = useAuth();
-  const [notifPrefs, setNotifPrefs] = useState({ entry: true, exit: true, vip: true, capacity: true });
 
   return (
     <div className="settings-page">
@@ -55,7 +75,7 @@ export default function SettingsPage() {
         <div className="card-header"><h3>{settings.theme === 'dark' ? <FiMoon size={16} /> : <FiSun size={16} />} Theme</h3></div>
         <ToggleRow
           label="Dark mode"
-          description="SmartPark AI is designed dark-first for low-light parking control rooms."
+          description="Smartpark is designed dark-first for low-light parking control rooms."
           checked={settings.theme === 'dark'}
           onChange={toggleTheme}
         />
@@ -80,6 +100,7 @@ export default function SettingsPage() {
             <strong>Text size</strong>
             <p>Adjust interface text scale.</p>
           </div>
+          {/* Three-way font scale picker; ThemeContext maps each option to a CSS custom property (--user-font-scale) */}
           <div className="segmented-control">
             {['normal', 'large', 'larger'].map((size) => (
               <button
@@ -113,6 +134,9 @@ export default function SettingsPage() {
 
       <GlassCard hover={false} className="settings-card">
         <div className="card-header"><h3><FiBell size={16} /> Notification Preferences</h3></div>
+        {/* Build one ToggleRow per notification category by pairing the notifPrefs keys with display
+            labels. Reads/writes settings.notifPrefs directly (persisted via ThemeContext, and read by
+            NotificationContext's notify() — see the note above), so these toggles have real effect. */}
         {Object.entries({
           entry: 'Vehicle entries',
           exit: 'Vehicle exits',
@@ -122,8 +146,8 @@ export default function SettingsPage() {
           <ToggleRow
             key={key}
             label={label}
-            checked={notifPrefs[key]}
-            onChange={(v) => setNotifPrefs((p) => ({ ...p, [key]: v }))}
+            checked={settings.notifPrefs?.[key] !== false}
+            onChange={(v) => updateSettings({ notifPrefs: { ...settings.notifPrefs, [key]: v } })}
           />
         ))}
       </GlassCard>

@@ -1,5 +1,24 @@
+// ============================================================================
+// data/notificationsSeed.js
+// ----------------------------------------------------------------------------
+// Defines the vocabulary of notification "types" (entry/exit/vip/ev/etc.),
+// their display metadata (label/color/icon), and a factory for the initial
+// set of demo notifications shown when the app first loads (before any real
+// simulated activity has happened).
+//
+// WHERE IT'S USED: context/NotificationContext.jsx imports
+// `initialNotifications` as the fallback seed when localStorage has no
+// saved notifications yet. `NOTIFICATION_TYPES`/`NOTIFICATION_META` are
+// consumed by pages/NotificationsPage.jsx, components/dashboard/
+// RecentActivity.jsx, components/layout/Topbar.jsx, and
+// components/common/Toast.jsx to render notification icons/colors/labels.
+// ============================================================================
+
 import { generateId } from '../utils/id';
 
+// The categories a notification can belong to. Matches the `type` field
+// staff actions (assignVehicle, markExit, reserveSlot, etc. in
+// ParkingContext) pass to notify().
 export const NOTIFICATION_TYPES = {
   ENTRY: 'entry',
   EXIT: 'exit',
@@ -10,6 +29,9 @@ export const NOTIFICATION_TYPES = {
   SYSTEM: 'system',
 };
 
+// Display metadata (label / CSS color variable / icon name) keyed by
+// notification type, mirroring the pattern used by SLOT_STATUS_META in
+// constants/index.js — UI components look this up instead of hard-coding.
 export const NOTIFICATION_META = {
   entry: { label: 'Vehicle Entered', color: 'var(--accent)', icon: 'ArrowDownCircle' },
   exit: { label: 'Vehicle Exited', color: 'var(--primary)', icon: 'ArrowUpCircle' },
@@ -20,10 +42,22 @@ export const NOTIFICATION_META = {
   system: { label: 'System', color: 'var(--text-secondary)', icon: 'Info' },
 };
 
+// Helper to produce an ISO timestamp string for "N minutes before now" —
+// used so the seeded demo notifications look like they happened recently
+// and in a believable chronological order, rather than all sharing one
+// identical timestamp.
 function minsAgo(mins) {
   return new Date(Date.now() - mins * 60000).toISOString();
 }
 
+/**
+ * Builds the default list of notifications shown on first load (or whenever
+ * localStorage has no saved notifications). This is a function (not a plain
+ * array) so every call generates fresh ids via generateId() and fresh
+ * relative timestamps via minsAgo() — calling it lazily inside
+ * NotificationContext avoids baking in a stale "now" from whenever the
+ * module was first imported.
+ */
 export function initialNotifications() {
   return [
     {

@@ -4,9 +4,25 @@ import AnimatedNumber from '../common/AnimatedNumber';
 import { useParking } from '../../context/ParkingContext';
 import { formatCurrency } from '../../utils/format';
 
+/**
+ * LiveStats
+ * -----------
+ * WHAT: Renders a landing-page section with 4 live stat cards (Floors Live,
+ * Today's Revenue, EV Bays Free, Avg. Parking Time) plus a mini grid showing
+ * each floor's current occupancy as a small progress bar.
+ *
+ * WHY: Like Hero.jsx, this proves the product's data is real/live (sourced
+ * from ParkingContext) rather than a static marketing mockup — reinforcing
+ * credibility on the public landing page.
+ *
+ * WHERE USED: src/pages/LandingPage.jsx, rendered as `<LiveStats />`.
+ */
 export default function LiveStats() {
+  // Live occupancy/revenue stats and the full floors dataset, both sourced
+  // from the shared ParkingContext (same state the authenticated app uses).
   const { stats, floors } = useParking();
 
+  // Build the 4 stat card configs (icon, label, value, formatting, color).
   const cards = [
     { icon: FiTrendingUp, label: 'Floors Live', value: floors.length, suffix: '', color: 'var(--primary)' },
     { icon: FiDollarSign, label: "Today's Revenue", value: stats.todaysRevenue, format: formatCurrency, color: 'var(--accent)' },
@@ -33,8 +49,10 @@ export default function LiveStats() {
           ))}
         </div>
 
+        {/* Per-floor mini occupancy bars: computed on the fly from live slot data */}
         <div className="floor-mini-grid">
           {floors.map((floor) => {
+            // Count slots not currently 'available' (i.e. occupied or reserved).
             const occ = floor.slots.filter((s) => s.status !== 'available').length;
             const pct = Math.round((occ / floor.slots.length) * 100);
             return (
@@ -44,6 +62,9 @@ export default function LiveStats() {
                   <span>{pct}%</span>
                 </div>
                 <div className="floor-mini-bar">
+                  {/* Bar width mirrors occupancy %; color escalates from
+                      green -> amber -> red as the floor fills up, giving an
+                      at-a-glance severity cue */}
                   <div className="floor-mini-bar-fill" style={{ width: `${pct}%`, background: pct > 85 ? 'var(--danger)' : pct > 60 ? 'var(--warning)' : 'var(--accent)' }} />
                 </div>
               </div>

@@ -1,3 +1,18 @@
+/**
+ * NotificationsPage — rendered at "/app/notifications" (see App.jsx). No extra role guard beyond the
+ * outer `allowedRoles={['employee', 'manager']}` on "/app", so both employees and managers can view it.
+ *
+ * Purpose: a full, filterable history of all in-app notifications (vehicle entries/exits, VIP arrivals,
+ * EV events, capacity warnings, system messages) — the same notification stream that also drives the
+ * toast pop-ups and the header's notification bell/badge elsewhere in the app.
+ *
+ * Key dependencies:
+ *   - useNotifications() from NotificationContext.jsx — `notifications` is the live list (newest first,
+ *     capped at 60 entries) fed by that context's notify() calls from all over the app (e.g. whenever
+ *     ParkingContext assigns/exits a vehicle); `markAllRead`, `markRead`, `clearAll` mutate that list.
+ *   - NOTIFICATION_META (data/notificationsSeed.js) — maps a notification `type` to a display color/icon.
+ *   - GlassCard (components/common/) for each notification row's styling.
+ */
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiTrash2, FiCheckCircle } from 'react-icons/fi';
@@ -6,6 +21,7 @@ import { NOTIFICATION_META } from '../data/notificationsSeed';
 import GlassCard from '../components/common/GlassCard';
 import { formatDate, formatTime } from '../utils/format';
 
+// Tabs for filtering the notification list by type; 'all' shows everything.
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'entry', label: 'Entries' },
@@ -17,9 +33,11 @@ const FILTERS = [
 ];
 
 export default function NotificationsPage() {
+  // notifications: full live list from NotificationContext. markAllRead/markRead/clearAll: mutators on that list.
   const { notifications, markAllRead, markRead, clearAll } = useNotifications();
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('all'); // currently selected FILTERS tab id
 
+  // Recompute the visible subset whenever the notification list or selected filter changes.
   const filtered = useMemo(
     () => (filter === 'all' ? notifications : notifications.filter((n) => n.type === filter)),
     [notifications, filter]
@@ -48,6 +66,8 @@ export default function NotificationsPage() {
       <div className="notifications-list">
         <AnimatePresence>
           {filtered.map((n, i) => {
+            // Look up color/icon styling for this notification's type; fall back to the generic "system" style
+            // if the type isn't in the metadata map.
             const meta = NOTIFICATION_META[n.type] || NOTIFICATION_META.system;
             return (
               <motion.div
@@ -81,6 +101,7 @@ export default function NotificationsPage() {
             );
           })}
         </AnimatePresence>
+        {/* Empty state shown when the current filter has no matching notifications */}
         {!filtered.length && <p className="popover-empty" style={{ padding: 'var(--space-6) 0' }}>No notifications in this category.</p>}
       </div>
     </div>

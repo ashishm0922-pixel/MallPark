@@ -1,4 +1,4 @@
-# SmartPark AI — Hackathon Judge Question Bank
+# Smartpark — Hackathon Judge Question Bank
 
 100 questions a real judging panel could plausibly ask about this exact codebase, grouped into the 30
 requested categories and numbered Q1–Q100 for cross-reference. Every question is grounded in something that
@@ -477,7 +477,7 @@ teams make, and a difficulty rating.
 
 ## 20. Business Model
 
-**Q66. Who pays for SmartPark AI, and how much would a mid-size mall realistically pay per month?**
+**Q66. Who pays for Smartpark, and how much would a mid-size mall realistically pay per month?**
 - *Why asked:* Business-viability question every technical judge on a mixed panel will ask.
 - *Excellent answer:* Names a buyer (mall operations/facilities management), a pricing model (per-floor or per-slot SaaS subscription, or flat per-location licensing), and a ballpark figure grounded in comparable facility-management software pricing rather than an arbitrary number.
 - *Common mistakes:* "It would be free" or no pricing model at all.

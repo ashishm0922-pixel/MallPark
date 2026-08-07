@@ -1,3 +1,23 @@
+/**
+ * AnalyticsPage — rendered at "/app/analytics" (see App.jsx). Reachable by both "employee" and
+ * "manager" roles (no extra role-specific ProtectedRoute wraps this route, unlike dashboard/employees).
+ * It's also the manager's default landing page after login — AppIndexRedirect in App.jsx sends
+ * managers to "analytics" and employees to "dashboard" when they hit the bare "/app" URL.
+ *
+ * Purpose: a deeper, chart-heavy reporting view than DashboardPage — weekly revenue projections,
+ * peak traffic hours, 14-day/weekly occupancy trends, hourly entries-vs-exits, vehicle type mix,
+ * and a live per-floor comparison.
+ *
+ * Key dependencies:
+ *   - useParking() from ParkingContext.jsx — `floors`/`vehicles` are the live parking state, and
+ *     `stats` (specifically `stats.occupancyRate`) is computed live by that context's computeStats().
+ *   - Chart components under components/charts/ (each a thin Recharts wrapper) fed by mock
+ *     data-generator helpers from data/analyticsSeed.js (generateDailyOccupancy, generateWeeklyOccupancy,
+ *     generateRevenueTrend, generateHourlyTraffic, derivePeakHours, vehicleTypeDistribution,
+ *     floorComparison, parkingTrend) — some of these are pure mock/random series, others
+ *     (vehicleTypeDistribution, floorComparison) derive from the real live `floors`/`vehicles` state.
+ *   - GlassCard from components/common/ for the frosted-glass card styling used throughout.
+ */
 import { useMemo } from 'react';
 import { FiTrendingUp, FiClock } from 'react-icons/fi';
 import { useParking } from '../context/ParkingContext';
@@ -16,17 +36,24 @@ import {
 import { formatCurrency } from '../utils/format';
 
 export default function AnalyticsPage() {
+  // floors/vehicles: live parking state; stats.occupancyRate: live-computed metric (ParkingContext.computeStats()).
   const { floors, vehicles, stats } = useParking();
 
+  // Each of these mock/derived datasets is memoized so it's only (re)generated when its
+  // dependency changes, not on every render. The ones with an empty `[]` dep array are
+  // random/mock series generated once per page mount (they don't track live state).
   const dailyOccupancy = useMemo(() => generateDailyOccupancy(), []);
   const weeklyOccupancy = useMemo(() => generateWeeklyOccupancy(), []);
   const revenueTrend = useMemo(() => generateRevenueTrend(), []);
   const hourlyTraffic = useMemo(() => generateHourlyTraffic(), []);
+  // Derived from hourlyTraffic, so it recomputes only when that mock series changes (effectively once).
   const peakHours = useMemo(() => derivePeakHours(hourlyTraffic), [hourlyTraffic]);
   const todayTrend = useMemo(() => parkingTrend(), []);
+  // These two DO depend on live context state, so they recompute whenever vehicles/floors change.
   const vehicleTypes = useMemo(() => vehicleTypeDistribution(vehicles), [vehicles]);
   const floorData = useMemo(() => floorComparison(floors), [floors]);
 
+  // Sum the mock weekly revenue series into a single headline number for the summary card.
   const weeklyTotal = revenueTrend.reduce((sum, d) => sum + d.revenue, 0);
 
   return (

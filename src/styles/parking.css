@@ -1,5 +1,5 @@
 /* =========================================================
-   SmartPark AI — Parking Layout digital twin
+   Smartpark — Parking Layout digital twin
    ========================================================= */
 
 .parking-page {
@@ -164,6 +164,19 @@
 .parking-slot.highlighted {
   animation: pulseGlow 1s ease-in-out 3;
   border-color: var(--primary);
+}
+/* Distinct from .highlighted on purpose — this flash means "another browser
+   tab just changed this slot" (see ParkingContext's syncedSlotIds / the
+   'storage' event effect), not "you're being shown where your car is."
+   Purple instead of the primary blue, and its own keyframe so the two never
+   look the same on screen. */
+.parking-slot.synced {
+  animation: syncPulse 0.8s ease-in-out 3;
+  border-color: var(--purple);
+}
+@keyframes syncPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
 }
 
 /* ---- Slot details side panel ---- */

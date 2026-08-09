@@ -1,0 +1,172 @@
+/* =========================================================
+   Smartpark — Customer Portal
+   ========================================================= */
+
+.customer-page {
+  max-width: 1100px;
+}
+
+.floor-availability-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.floor-availability-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.floor-availability-ring {
+  position: relative;
+  margin: var(--space-3) 0;
+}
+.floor-availability-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.floor-availability-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ---- Charges ---- */
+.charges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.charges-rate-card {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.charges-rate-card strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.charges-rate-card span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.charges-calculator {
+  padding: var(--space-6);
+  max-width: 480px;
+}
+.charges-calculator input[type='range'] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.charges-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.charges-result span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.charges-result strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ---- Digital ticket ---- */
+.ticket-card {
+  padding: var(--space-6);
+}
+.ticket-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--space-4);
+}
+.ticket-header strong {
+  display: block;
+  font-size: 1rem;
+}
+.ticket-header span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.ticket-divider {
+  border-top: 1px dashed var(--border-strong);
+  margin-bottom: var(--space-4);
+}
+.ticket-qr {
+  margin: var(--space-5) auto 0;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  padding: 10px;
+  background: #fff;
+  border-radius: var(--radius-sm);
+}
+.ticket-qr span {
+  background: #0f172a;
+  border-radius: 1px;
+}
+.ticket-footnote {
+  text-align: center;
+  font-size: 0.76rem;
+  margin-top: var(--space-4);
+}
+
+/* ---- History table ----
+   .history-table is now paired with Bootstrap's real .table/.table-hover classes (see
+   CustomerHistoryPage.jsx and the customer digital ticket) — those already handle borders,
+   row padding, and hover background via Bootstrap's own theme-aware variables, so this only
+   adds the few things Bootstrap doesn't: horizontal scroll on small screens, a minimum width
+   so columns don't get crushed, and uppercase/letter-spaced header text. */
+.history-table-wrap {
+  overflow-x: auto;
+}
+.history-table {
+  min-width: 640px;
+  font-size: 0.85rem;
+}
+.history-table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---- Navigation directory ---- */
+.nav-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.nav-directory-card {
+  padding: var(--space-5);
+}
+.nav-directory-card h3 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+.nav-directory-card p {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1100px) {
+  .floor-availability-grid, .nav-directory-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .floor-availability-grid, .nav-directory-grid, .charges-grid { grid-template-columns: 1fr; }
+}

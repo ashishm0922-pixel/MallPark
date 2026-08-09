@@ -1,0 +1,595 @@
+/* =========================================================
+   Smartpark — Parking Layout digital twin
+   ========================================================= */
+
+.parking-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.twin-page-header h2 {
+  font-size: 1.4rem;
+  margin: 6px 0 4px;
+}
+.twin-page-header p {
+  font-size: 0.85rem;
+  color: var(--mp-text-secondary);
+  max-width: 640px;
+}
+.twin-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mp-primary);
+}
+.twin-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mp-success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.parking-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.parking-toolbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---- Floor tabs ---- */
+.floor-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+}
+.floor-tab {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.floor-tab.active {
+  color: #fff;
+}
+.floor-tab-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-md);
+  z-index: 0;
+  box-shadow: var(--shadow-glow-primary);
+}
+.floor-tab-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.2;
+}
+.floor-tab-content strong {
+  font-size: 0.9rem;
+}
+.floor-tab-content span {
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+.floor-tab-content em {
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.floor-tab.active .floor-tab-content em {
+  color: #fff !important;
+  opacity: 0.9;
+}
+
+.parking-floor-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.parking-floor-summary strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.parking-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.parking-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-icon { flex-shrink: 0; }
+/* Shape swatches for available/occupied/reserved — mirror the exact visual
+   pattern used on the slot cells themselves (outline / filled / dashed), so
+   status is legible from shape alone even without color. */
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.legend-swatch-available { border: 2px solid var(--swatch-color); background: transparent; }
+.legend-swatch-occupied { border: 2px solid var(--swatch-color); background: color-mix(in srgb, var(--swatch-color) 35%, transparent); }
+.legend-swatch-reserved { border: 2px dashed var(--swatch-color); background: transparent; }
+
+/* ---- Grid canvas ---- */
+.parking-canvas {
+  padding: var(--space-5);
+  overflow-x: auto;
+  background:
+    linear-gradient(var(--mp-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mp-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+/* ---- Digital twin scaffold: entry/exit lanes + drive-aisle divider ----
+   Purely visual — makes the slot grid below read as an actual parking level
+   (entry at the top, a drive aisle splitting the two row-pairs, exit at the
+   bottom) instead of a bare grid of colored boxes. No data/behavior here. */
+.twin-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.twin-lane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  padding: 4px 16px;
+  border-radius: var(--mp-radius-sm);
+  background: var(--mp-surface-2);
+  border: 1px dashed var(--mp-border-strong);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mp-text-muted);
+}
+.twin-lane-entry { color: var(--mp-success); border-color: rgba(16, 185, 129, 0.35); }
+.twin-lane-exit { color: var(--mp-warning); border-color: rgba(245, 158, 11, 0.35); }
+.twin-drive-lane {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  padding-left: 34px; /* align with .parking-row-slots, past the row-letter gutter */
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--mp-text-muted);
+}
+.twin-drive-lane::before,
+.twin-drive-lane::after {
+  content: '';
+  flex: 1;
+  height: 0;
+  border-top: 2px dashed var(--mp-border-strong);
+}
+
+.parking-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 720px;
+}
+.parking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.parking-row-label {
+  width: 22px;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.parking-row-slots {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+}
+
+/* Real-parking-lot look: each slot is drawn as an "asphalt" bay with a painted outline in the status
+   color (not a solid fill block — solid colored squares was the "looks like a cinema hall seat map"
+   complaint), plus thin painted-line dividers on either side (the ::before/::after pseudo-elements
+   below) so neighboring slots visually read as adjoining parking bays rather than a grid of buttons. */
+.parking-slot {
+  position: relative;
+  aspect-ratio: 0.7; /* taller than wide — a painted parking bay, not a square tile */
+  min-width: 26px;
+  border-radius: 3px 3px 9px 9px; /* slightly rounded "entrance" at the bottom, like a real bay outline */
+  border: 2px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.12)), var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 0.54rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+/* Status is never color-only: available stays an outline, reserved is dashed
+   (see .slot-reserved below), and occupied additionally gets a filled tint —
+   three distinct SHAPES/PATTERNS, not just three hues, so the grid still
+   reads correctly for colorblind users or on a bad projector. */
+.slot-occupied {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.16), rgba(239, 68, 68, 0.05)), var(--surface-2);
+}
+
+/* Pure-CSS hover/focus tooltip — cheap enough to attach to a 100-cell grid
+   without a JS tooltip library. Content comes from the `data-tip` attribute
+   (see ParkingSlotCell.jsx), one field per line via a literal newline +
+   `white-space: pre-line` here. */
+.parking-slot[data-tip] {
+  position: relative;
+}
+.parking-slot[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  white-space: pre-line;
+  text-align: center;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border-strong);
+  border-radius: var(--mp-radius-sm);
+  box-shadow: var(--mp-shadow-md);
+  padding: 8px 10px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  width: max-content;
+  max-width: 160px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.parking-slot[data-tip]:hover::after,
+.parking-slot[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 250ms;
+}
+/* Painted lane-divider lines either side of each bay, like the white lines between real parking spots. */
+.parking-slot::before,
+.parking-slot::after {
+  content: '';
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.parking-slot::before { left: -4px; }
+.parking-slot::after { right: -4px; }
+
+.slot-type-icon {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  opacity: 0.85;
+}
+/* Centered vehicle icon (car/bike/cycle) for an occupied bay — see ParkingSlotCell's VEHICLE_ICON map.
+   Color comes from VEHICLE_ICON_COLOR (inline `color` prop on the icon), so it stays one fixed color
+   per vehicle type everywhere in the app, independent of the bay's red "occupied" outline. */
+.slot-vehicle-icon {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+.slot-code-sub {
+  font-size: 0.44rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Outline-only status coloring — background stays a neutral "asphalt" gray for every status, only the
+   border (and label color, for empty bays) changes. This is what makes available/occupied/reserved
+   read as a marking on the pavement instead of a solid colored block. */
+.slot-available { border-color: var(--slot-available); color: var(--slot-available); }
+.slot-occupied { border-color: var(--slot-occupied); }
+.slot-reserved { border-color: var(--slot-reserved); color: var(--slot-reserved); border-style: dashed; }
+
+.slot-type-accessible.slot-available { box-shadow: inset 0 0 0 1.5px var(--slot-accessible); }
+.slot-type-ev.slot-available { box-shadow: inset 0 0 0 1.5px var(--slot-ev); }
+.slot-type-cycle.slot-available { box-shadow: inset 0 0 0 1.5px var(--slot-cycle); }
+
+.parking-slot.readonly {
+  cursor: default;
+}
+.parking-slot.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+.parking-slot.highlighted {
+  animation: pulseGlow 1s ease-in-out 3;
+  border-color: var(--primary);
+}
+/* Distinct from .highlighted on purpose — this flash means "another browser
+   tab just changed this slot" (see ParkingContext's syncedSlotIds / the
+   'storage' event effect), not "you're being shown where your car is."
+   Purple instead of the primary blue, and its own keyframe so the two never
+   look the same on screen. */
+.parking-slot.synced {
+  animation: syncPulse 0.8s ease-in-out 3;
+  border-color: var(--purple);
+}
+@keyframes syncPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
+}
+
+/* ---- Slot details side panel ---- */
+.slot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.slot-panel-status {
+  display: flex;
+  gap: 8px;
+}
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.info-row-label {
+  color: var(--text-muted);
+  width: 120px;
+  flex-shrink: 0;
+}
+.info-row-value {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  flex: 1;
+}
+.slot-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.confirm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- Forms (assign / reserve / edit) ---- */
+.assign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+/* Inputs/selects inside a .form-field now render as real Bootstrap .form-control/.form-select
+   (see AssignVehicleModal/ReserveSlotModal/EditVehicleModal — those classes are on the elements
+   themselves), so this no longer redefines their background/border/padding — that would just
+   override Bootstrap's own styling right back to the old look. .form-field itself still controls
+   the label-above-input layout and label text styling. */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color, var(--text-muted));
+  background: var(--bs-tertiary-bg, var(--surface-2));
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.checkbox-field .form-check-input {
+  margin-top: 0;
+}
+
+.recommendation-card {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.recommendation-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+.recommendation-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.recommendation-code {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.recommendation-slot strong {
+  display: block;
+  font-size: 0.92rem;
+}
+.recommendation-slot p {
+  font-size: 0.8rem;
+}
+.recommendation-meta {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.recommendation-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modal-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+.modal-footer-actions .btn-block {
+  flex: 1;
+}
+
+/* ---- Exit receipt (components/parking/ExitReceiptModal.jsx) ---- */
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.receipt-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px dashed var(--border);
+}
+.receipt-paid-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+.receipt-vehicle {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.receipt-owner {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.receipt-rows,
+.receipt-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.receipt-breakdown {
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border);
+}
+.receipt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.receipt-row span:last-child {
+  color: var(--text);
+  font-weight: 600;
+}
+.receipt-total {
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: 0.98rem;
+}
+.receipt-total span {
+  color: var(--text) !important;
+  font-weight: 800 !important;
+}
+.receipt-actions {
+  display: flex;
+  gap: 10px;
+}
+.receipt-actions .btn-block {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .form-row { grid-template-columns: 1fr; }
+  .parking-legend { margin-left: 0; }
+}

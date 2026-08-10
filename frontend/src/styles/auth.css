@@ -1,5 +1,5 @@
 /* =========================================================
-   Smartpark — Login (now embedded in the landing page's Hero
+   MallPark — Login (now embedded in the landing page's Hero
    section via components/landing/HeroLoginPanel.jsx, instead of a
    separate full-page "/login" route). The old .auth-page/.auth-bg/
    .auth-blob full-viewport wrapper styles were removed since this

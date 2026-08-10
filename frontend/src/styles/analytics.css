@@ -1,5 +1,5 @@
 /* =========================================================
-   Smartpark — Analytics
+   MallPark — Analytics
    ========================================================= */
 
 .analytics-page {
@@ -54,6 +54,13 @@
 }
 .analytics-backend-banner strong {
   color: var(--mp-text);
+}
+/* Loading state (request in flight) — neutral surface, not the success-green
+   tint above, since we don't yet know whether the backend is reachable.
+   See pages/AnalyticsPage.jsx `backendLoading`. */
+.analytics-backend-banner--loading {
+  background: var(--mp-surface);
+  border-color: var(--mp-border);
 }
 
 .analytics-insights {

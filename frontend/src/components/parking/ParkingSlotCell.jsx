@@ -15,7 +15,7 @@
  * Used by: src/components/parking/ParkingGrid.jsx — one cell is rendered per
  * slot, per row, for the active floor.
  */
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { FiZap } from 'react-icons/fi';
 import { FaWheelchair, FaCar, FaMotorcycle, FaBicycle } from 'react-icons/fa';
 import { estimateWalk } from '../../utils/parkingMath';
@@ -74,6 +74,16 @@ export default function ParkingSlotCell({ slot, floorLabel, vehicle, isSelected,
   if (slot.status === 'available') tipLines.push(`${estimateWalk(slot).meters}m from entrance`);
   if (slot.type !== 'standard') tipLines.push(slot.type === 'ev' ? 'EV charging' : slot.type === 'accessible' ? 'Accessible' : 'Cycle parking');
   const tip = tipLines.filter(Boolean).join('\n');
+  // Screen-reader label reuses the same real information as the visual
+  // tooltip above (code, status + vehicle if occupied, floor, walking
+  // distance if available, special type) instead of the bare "Slot X,
+  // status" this used to carry — see frontend/docs/UX_UI_AUDIT.md §4.1: the
+  // grid communicates status primarily through color/shape, so without a
+  // full label a screen reader user got almost nothing from ~400 cells.
+  // Comma-joined (not the tooltip's newline-separated form) so it reads as
+  // one natural sentence rather than announcing line breaks.
+  const ariaLabel = tipLines.filter(Boolean).join(', ');
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.button
@@ -91,14 +101,16 @@ export default function ParkingSlotCell({ slot, floorLabel, vehicle, isSelected,
       onClick={readOnly ? undefined : () => onSelect(slot)}
       // Framer Motion micro-interactions: slightly enlarge + raise above neighbors on hover, shrink
       // briefly on click/tap for tactile feedback. Skipped in read-only mode so the map doesn't invite
-      // clicks that don't lead anywhere.
-      whileHover={readOnly ? undefined : { scale: 1.08, zIndex: 2 }}
-      whileTap={readOnly ? undefined : { scale: 0.95 }}
+      // clicks that don't lead anywhere, and skipped entirely when the user prefers reduced motion
+      // (frontend/docs/UX_UI_AUDIT.md §4.2) — this is the highest-traffic animated component in the
+      // app (rendered ~400x per floor), so it's the highest-value place to honor that setting.
+      whileHover={readOnly || prefersReducedMotion ? undefined : { scale: 1.08, zIndex: 2 }}
+      whileTap={readOnly || prefersReducedMotion ? undefined : { scale: 0.95 }}
       // `layout` lets Framer Motion animate this cell smoothly if its
       // position/size changes (e.g. grid re-flow) instead of snapping.
       layout
       data-tip={tip}
-      aria-label={`Slot ${slot.code}, ${slot.status}${floorLabel ? `, ${floorLabel}` : ''}`}
+      aria-label={ariaLabel}
       tabIndex={readOnly ? -1 : 0}
     >
       {/* Corner type badge: only shown on EMPTY slots of a special type. Once a vehicle is parked here,

@@ -95,7 +95,10 @@ export default function NotificationsPage() {
               >
                 <GlassCard
                   className={`notification-row${n.read ? ' read' : ''}`}
-                  hover={false}
+                  // Unlike most GlassCard uses, this row IS clickable (marks
+                  // as read) — so it keeps the hover affordance rather than
+                  // the new no-hover default (see UX_UI_AUDIT.md §1.2).
+                  hover
                   onClick={() => markRead(n.id)}
                 >
                   <span className="notification-row-icon" style={{ color: meta.color, background: `color-mix(in srgb, ${meta.color} 16%, transparent)` }}>

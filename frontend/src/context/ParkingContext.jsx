@@ -1,7 +1,7 @@
 // ============================================================================
 // context/ParkingContext.jsx
 // ----------------------------------------------------------------------------
-// THE core business-logic module of Smartpark. It owns the entire
+// THE core business-logic module of MallPark. It owns the entire
 // "digital twin" of the mall's parking structure — every floor, every slot,
 // every currently-parked/reserved vehicle, and the historical log of past
 // visits — plus every action that can change that state: assigning a
@@ -218,7 +218,7 @@ export function ParkingProvider({ children }) {
     });
     if (foundOrphan) {
       // eslint-disable-next-line no-console
-      console.warn('[Smartpark] Repaired orphaned slot(s) with no matching vehicle record (stale localStorage) — freed back to Available.');
+      console.warn('[MallPark] Repaired orphaned slot(s) with no matching vehicle record (stale localStorage) — freed back to Available.');
       setFloors(repaired);
     }
   }, [floors, vehicles]);

@@ -21,7 +21,9 @@
 import { useMemo, useState, useEffect } from 'react';
 import { FiTrendingUp, FiClock, FiZap, FiDatabase } from 'react-icons/fi';
 import { useParking } from '../context/ParkingContext';
+import { useAuth } from '../context/AuthContext';
 import GlassCard from '../components/common/GlassCard';
+import { SkeletonLine } from '../components/common/Skeleton';
 import OccupancyAreaChart from '../components/charts/OccupancyAreaChart';
 import DailyOccupancyLine from '../components/charts/DailyOccupancyLine';
 import WeeklyOccupancyLine from '../components/charts/WeeklyOccupancyLine';
@@ -39,19 +41,33 @@ import { getOverview } from '../services/analyticsService';
 export default function AnalyticsPage() {
   // floors/vehicles: live parking state; stats.occupancyRate: live-computed metric (ParkingContext.computeStats()).
   const { floors, vehicles, stats } = useParking();
+  const { user } = useAuth();
 
   // Optional real-backend numbers (GET /api/analytics/overview) - stays null
   // if the backend isn't running or the request fails for any reason, in
   // which case this page just keeps using its existing local/mock data as
   // before. This is additive only: nothing below depends on this succeeding.
+  // backendLoading tracks the in-flight window so the banner can show a
+  // brief skeleton instead of just popping in once the request resolves
+  // (frontend/docs/UX_UI_AUDIT.md §2.3 — this is the app's one real network
+  // call, and it previously had no loading state at all).
   const [backendOverview, setBackendOverview] = useState(null);
+  const [backendLoading, setBackendLoading] = useState(true);
   useEffect(() => {
     let cancelled = false;
     getOverview()
       .then((res) => { if (!cancelled) setBackendOverview(res); })
-      .catch(() => { /* backend not running or unreachable - silently keep using local data */ });
+      .catch(() => { /* backend not running or unreachable - silently keep using local data */ })
+      .finally(() => { if (!cancelled) setBackendLoading(false); });
     return () => { cancelled = true; };
   }, []);
+
+  // Time-of-day greeting, same pattern as DashboardPage — this is the
+  // manager's actual landing page after login (see AppIndexRedirect in
+  // App.jsx), but previously had no orientation moment at all, just charts
+  // (frontend/docs/UX_UI_AUDIT.md §2.2).
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   // Each of these mock/derived datasets is memoized so it's only (re)generated when its
   // dependency changes, not on every render. The ones with an empty `[]` dep array are
@@ -94,6 +110,14 @@ export default function AnalyticsPage() {
 
   return (
     <div className="analytics-page">
+      <div className="dashboard-header">
+        <div>
+          <span className="dashboard-eyebrow">MallPark Operations Center</span>
+          <h2>{greeting}, {user?.name?.split(' ')[0]}</h2>
+          <p>Here's how the mall's performing right now.</p>
+        </div>
+      </div>
+
       <div className="analytics-summary">
         <GlassCard className="analytics-summary-card" hover={false}>
           <span className="stat-tile-icon" style={{ color: 'var(--accent)', background: 'rgba(16,185,129,.14)' }}><FiTrendingUp size={18} /></span>
@@ -118,9 +142,15 @@ export default function AnalyticsPage() {
         </GlassCard>
       </div>
 
-      {/* Only rendered once a real GET /api/analytics/overview response has come back - proves the
-          backend -> MongoDB -> frontend chain actually works, without replacing anything above. */}
-      {backendOverview && (
+      {/* Brief skeleton while the request is in flight, then either the real banner (backend reachable)
+          or nothing at all (backend unreachable - silent, deliberate fallback to local data, see the
+          .catch() above). Previously this just popped in or never appeared with no in-between state. */}
+      {backendLoading && (
+        <div className="analytics-backend-banner analytics-backend-banner--loading">
+          <SkeletonLine width={220} height={14} />
+        </div>
+      )}
+      {!backendLoading && backendOverview && (
         <div className="analytics-backend-banner">
           <FiDatabase size={14} />
           <span>

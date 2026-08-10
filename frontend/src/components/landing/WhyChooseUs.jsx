@@ -4,7 +4,7 @@ import { FiCheck } from 'react-icons/fi';
 /**
  * WhyChooseUs
  * -------------
- * WHAT: Renders the landing page's "Why Choose SmartPark" section — an
+ * WHAT: Renders the landing page's "Why Choose MallPark" section — an
  * intro paragraph on the left, and a checklist of 4 differentiators on the
  * right (each animating in with a staggered slide-up).
  *
@@ -16,7 +16,7 @@ import { FiCheck } from 'react-icons/fi';
 
 // Static list of differentiator bullet points (title + description).
 const REASONS = [
-  { title: 'Zero training curve', desc: 'If your team can use a phone, they can run Smartpark on day one.' },
+  { title: 'Zero training curve', desc: 'If your team can use a phone, they can run MallPark on day one.' },
   { title: 'Built for real mall scale', desc: '400+ slots across four floors, modeled the way your mall is actually laid out.' },
   { title: 'Numbers your GM will trust', desc: 'Revenue, occupancy, and peak-hour data that hold up in a monthly review.' },
   { title: 'Designed, not templated', desc: 'A custom interface inspired by the best enterprise software — not a generic dashboard kit.' },
@@ -33,10 +33,10 @@ export default function WhyChooseUs() {
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
-          <span className="eyebrow">Why Choose SmartPark</span>
+          <span className="eyebrow">Why Choose MallPark</span>
           <h2>Software your parking staff will actually enjoy using</h2>
           <p>
-            Most mall parking tools are an afterthought bolted onto a security system. Smartpark was designed
+            Most mall parking tools are an afterthought bolted onto a security system. MallPark was designed
             from the ground up around the daily reality of an attendant's shift — fast assignment, clear visuals,
             and answers to "where is my car?" in seconds.
           </p>

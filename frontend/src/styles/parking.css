@@ -1,5 +1,5 @@
 /* =========================================================
-   Smartpark — Parking Layout digital twin
+   MallPark — Parking Layout digital twin
    ========================================================= */
 
 .parking-page {
@@ -66,13 +66,17 @@
 .floor-tab.active {
   color: #fff;
 }
+/* Flat active-tab indicator (was gradient + glow-shadow — see
+   frontend/docs/UX_UI_AUDIT.md §1.1). This is the signature feature's main
+   navigation control, seen constantly while switching floors, so it's worth
+   the same flat treatment as the sidebar brand mark. */
 .floor-tab-bg {
   position: absolute;
   inset: 0;
-  background: var(--gradient-primary);
-  border-radius: var(--radius-md);
+  background: var(--mp-primary);
+  border-radius: var(--mp-radius-md);
   z-index: 0;
-  box-shadow: var(--shadow-glow-primary);
+  box-shadow: var(--mp-shadow-sm);
 }
 .floor-tab-content {
   position: relative;
@@ -477,8 +481,8 @@
 .recommendation-code {
   width: 48px;
   height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--gradient-primary);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-primary);
   color: #fff;
   display: flex;
   align-items: center;

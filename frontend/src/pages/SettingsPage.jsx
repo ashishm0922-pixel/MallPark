@@ -78,7 +78,7 @@ export default function SettingsPage() {
         <div className="card-header"><h3>{settings.theme === 'dark' ? <FiMoon size={16} /> : <FiSun size={16} />} Theme</h3></div>
         <ToggleRow
           label="Dark mode"
-          description="Smartpark is designed dark-first for low-light parking control rooms."
+          description="MallPark is designed dark-first for low-light parking control rooms."
           checked={settings.theme === 'dark'}
           onChange={toggleTheme}
         />

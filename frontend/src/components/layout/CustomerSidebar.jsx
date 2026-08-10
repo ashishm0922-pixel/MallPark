@@ -28,7 +28,7 @@ export default function CustomerSidebar() {
       <div className="sidebar-brand">
         <div className="sidebar-brand-mark"><FiZap size={18} /></div>
         <div className="sidebar-brand-text">
-          <strong>Smartpark</strong>
+          <strong>MallPark</strong>
           <span>Customer Portal</span>
         </div>
       </div>

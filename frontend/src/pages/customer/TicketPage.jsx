@@ -51,7 +51,7 @@ export default function TicketPage() {
           <div className="ticket-header">
             <div className="sidebar-brand-mark"><FiTag size={16} /></div>
             <div>
-              <strong>Smartpark</strong>
+              <strong>MallPark</strong>
               <span>Digital Parking Ticket</span>
             </div>
           </div>

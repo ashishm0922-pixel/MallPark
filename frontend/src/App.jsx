@@ -1,7 +1,7 @@
 // ============================================================================
 // App.jsx
 // ----------------------------------------------------------------------------
-// Defines every URL route in Smartpark and which component renders for
+// Defines every URL route in MallPark and which component renders for
 // each one. Splits into 3 top-level zones: (1) the public landing page at
 // "/" — no auth required, and it's ALSO where sign-in happens now (see
 // components/landing/HeroLoginPanel.jsx, rendered inside Hero — there is

@@ -17,8 +17,8 @@ import { FiPlus } from 'react-icons/fi';
 
 // Static list of question/answer pairs shown in the accordion.
 const FAQS = [
-  { q: 'Do customers park their own cars with Smartpark?', a: 'No. Smartpark is an employee-operated system — mall staff assign, reserve, and manage every slot. Customers get read-only tools like Find My Car and digital tickets through the Customer Portal.' },
-  { q: 'How does the smart slot recommendation work?', a: 'When an attendant assigns a vehicle, Smartpark scores every open slot by floor congestion and walking distance from the entrance, then recommends the single best match — including EV and accessible slots when relevant.' },
+  { q: 'Do customers park their own cars with MallPark?', a: 'No. MallPark is an employee-operated system — mall staff assign, reserve, and manage every slot. Customers get read-only tools like Find My Car and digital tickets through the Customer Portal.' },
+  { q: 'How does the smart slot recommendation work?', a: 'When an attendant assigns a vehicle, MallPark scores every open slot by floor congestion and walking distance from the entrance, then recommends the single best match — including EV and accessible slots when relevant.' },
   { q: 'Can it handle multiple floors and hundreds of slots?', a: 'Yes. The demo models four floors with 100 slots each — Ground, P1, P2, and P3 — the same structure a mid-to-large mall would use.' },
   { q: 'Does it work on tablets at the barrier gate?', a: 'The entire interface is responsive and touch-friendly, from the entry-gate tablet to a manager\'s widescreen monitor.' },
   { q: 'Is there a live demo I can watch?', a: 'Yes — click "Start Demo" inside the dashboard to see vehicles arrive and leave, revenue climb, and charts animate in real time.' },

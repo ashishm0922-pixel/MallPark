@@ -17,7 +17,7 @@ import { FiLogIn, FiMapPin, FiCheckCircle, FiPieChart } from 'react-icons/fi';
 // Static ordered list of the 4 workflow steps shown in the row.
 const STEPS = [
   { icon: FiLogIn, title: 'Vehicle arrives', desc: 'An attendant checks in the vehicle with just a number plate and type.' },
-  { icon: FiMapPin, title: 'AI recommends a slot', desc: 'Smartpark instantly suggests the nearest available, best-fit slot.' },
+  { icon: FiMapPin, title: 'AI recommends a slot', desc: 'MallPark instantly suggests the nearest available, best-fit slot.' },
   { icon: FiCheckCircle, title: 'One-click assign', desc: 'The attendant confirms — the digital twin updates everywhere instantly.' },
   { icon: FiPieChart, title: 'Insights compound', desc: 'Every entry and exit feeds live analytics for smarter mall operations.' },
 ];
@@ -27,7 +27,7 @@ export default function HowItWorks() {
     <section className="section" id="how-it-works">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">How SmartPark Works</span>
+          <span className="eyebrow">How MallPark Works</span>
           <h2>From arrival to insight in four steps</h2>
         </div>
         <div className="steps-row">

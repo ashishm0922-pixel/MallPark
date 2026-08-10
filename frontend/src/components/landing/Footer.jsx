@@ -17,7 +17,7 @@ export default function Footer() {
         <div>
           <div className="public-brand">
             <span className="sidebar-brand-mark" style={{ width: 32, height: 32 }}><FiZap size={15} /></span>
-            <strong>SmartPark </strong>
+            <strong>MallPark </strong>
           </div>
           <p>Intelligent digital twin for mall parking management.</p>
         </div>
@@ -32,7 +32,7 @@ export default function Footer() {
           {/* No "Contact" link here — ContactSection was removed from the
               landing page (a "get in touch" form with no real backend
               behind it), so #contact no longer exists as an anchor target. */}
-          <a href="#why-us">Why SmartPark</a>
+          <a href="#why-us">Why MallPark</a>
         </div>
         <div>
           <h4>Get started</h4>
@@ -48,7 +48,7 @@ export default function Footer() {
       </div>
       <div className="container footer-bottom">
         {/* Copyright year computed dynamically so it never goes stale */}
-        <span>© {new Date().getFullYear()} Smartpark. Built for demonstration purposes.</span>
+        <span>© {new Date().getFullYear()} MallPark. Built for demonstration purposes.</span>
       </div>
     </footer>
   );

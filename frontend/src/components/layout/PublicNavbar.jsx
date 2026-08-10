@@ -66,7 +66,7 @@ export default function PublicNavbar() {
           <span className="sidebar-brand-mark" style={{ width: 34, height: 34 }}>
             <FiZap size={16} />
           </span>
-          <strong>Smartpark</strong>
+          <strong>MallPark</strong>
         </Link>
 
         {/* hide-sm: these desktop nav links/actions are hidden on small screens via CSS,

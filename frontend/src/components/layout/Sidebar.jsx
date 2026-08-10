@@ -57,7 +57,7 @@ export default function Sidebar() {
         {/* Hide the text brand name/subtitle entirely when collapsed to icon-only rail */}
         {!sidebarCollapsed && (
           <div className="sidebar-brand-text">
-            <strong>Smartpark</strong>
+            <strong>MallPark</strong>
             <span>Digital Twin</span>
           </div>
         )}

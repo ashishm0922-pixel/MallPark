@@ -1,5 +1,5 @@
 /* =========================================================
-   Smartpark — Dashboard & shared card/chart styling
+   MallPark — Dashboard & shared card/chart styling
    ========================================================= */
 
 .dashboard-page {
@@ -30,6 +30,39 @@
   text-transform: uppercase;
   color: var(--mp-primary);
   margin-bottom: 4px;
+}
+
+/* "What needs my attention" strip (see pages/DashboardPage.jsx `alerts`).
+   Flat, compact, color + icon + label — never color alone (§ accessibility).
+   Deliberately not another GlassCard: this is a status signal, not a data
+   panel, so it reads differently at a glance. */
+.dashboard-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.dashboard-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--space-4);
+  border-radius: var(--mp-radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.dashboard-alert--warning {
+  color: var(--mp-warning);
+  background: color-mix(in srgb, var(--mp-warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--mp-warning) 24%, transparent);
+}
+.dashboard-alert--danger {
+  color: var(--mp-danger);
+  background: color-mix(in srgb, var(--mp-danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--mp-danger) 24%, transparent);
+}
+.dashboard-alert svg {
+  flex-shrink: 0;
 }
 
 /* Occupancy hero + the 4 next-most-important metrics beside it, so the one

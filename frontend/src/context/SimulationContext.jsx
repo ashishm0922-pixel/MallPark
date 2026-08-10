@@ -174,7 +174,7 @@ export function SimulationProvider({ children }) {
   const startPresentation = useCallback(() => {
     setPresentationMode(true);
     notify(
-      { type: 'system', title: 'Presentation Mode Started', message: 'Smartpark is now simulating live mall activity.' },
+      { type: 'system', title: 'Presentation Mode Started', message: 'MallPark is now simulating live mall activity.' },
       { silent: true }
     );
   }, [notify]);

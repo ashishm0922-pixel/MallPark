@@ -1,5 +1,5 @@
 /* =========================================================
-   Smartpark — Design Tokens
+   MallPark — Design Tokens
    Enterprise dark design system (Apple / Linear / Stripe / Vercel inspired)
    ========================================================= */
 
@@ -150,12 +150,12 @@
    ---------------------------------------------------------
    Retints Bootstrap's own CSS variables (which every Bootstrap
    component — .btn, .card, .modal, .badge, .form-control, .navbar,
-   .table, .offcanvas, .toast — reads from) to Smartpark's brand
+   .table, .offcanvas, .toast — reads from) to MallPark's brand
    palette, and keeps Bootstrap's dark/light color mode (data-bs-theme,
    set on <html> in index.html and kept in sync with our own theme
    toggle by context/ThemeContext.jsx) matched to our own surface
    colors. This is what makes "plain Bootstrap" actually look like
-   Smartpark instead of stock Bootstrap blue-on-white.
+   MallPark instead of stock Bootstrap blue-on-white.
    ========================================================= */
 [data-bs-theme='dark'] {
   --bs-body-bg: var(--bg);

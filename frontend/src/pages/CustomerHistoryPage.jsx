@@ -83,7 +83,7 @@ export default function CustomerHistoryPage() {
       margin: { left: 14, right: 14 },
     });
     stampFooter(doc);
-    doc.save(`Smartpark-Customer-History-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`MallPark-Customer-History-${new Date().toISOString().slice(0, 10)}.pdf`);
   }
 
   return (

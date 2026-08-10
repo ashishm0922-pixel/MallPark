@@ -2,7 +2,7 @@
  * LandingPage — rendered at the public route "/" (see App.jsx: `<Route path="/" element={<LandingPage />} />`).
  * No authentication or role is required to view it; it's the marketing/home page anyone sees before logging in.
  *
- * Purpose: introduce "Smartpark" to first-time visitors, explain what it does, and funnel them toward
+ * Purpose: introduce "MallPark" to first-time visitors, explain what it does, and funnel them toward
  * the login page (via PublicNavbar / Hero call-to-action buttons).
  *
  * This page itself holds no state and calls no context hooks — it's purely a composition of presentational

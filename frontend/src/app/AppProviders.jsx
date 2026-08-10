@@ -1,7 +1,7 @@
 // ============================================================================
 // app/AppProviders.jsx
 // ----------------------------------------------------------------------------
-// The single composition root that wires up all 6 of Smartpark's React
+// The single composition root that wires up all 6 of MallPark's React
 // Context providers around the rest of the app. Exists so main.jsx doesn't
 // need to know about — or manually nest — every individual context; it just
 // wraps <App /> in one <AppProviders> component.
@@ -22,7 +22,7 @@ import { SimulationProvider } from '../context/SimulationContext';
 import { UIProvider } from '../context/UIContext';
 
 /**
- * Central composition root for every context provider in Smartpark.
+ * Central composition root for every context provider in MallPark.
  * Order matters: Notification must wrap Parking (parking actions raise
  * notifications), and Parking must wrap Simulation (the simulation engine
  * drives parking state).

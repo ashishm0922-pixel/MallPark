@@ -124,7 +124,7 @@ export default function ExitReceiptModal({ open, onClose, receipt }) {
 
     stampFooter(doc);
     // Filename doubles as a quick audit trail if a manager saves several of these.
-    doc.save(`Smartpark-Receipt-${vehicleNumber.replace(/\s+/g, '')}.pdf`);
+    doc.save(`MallPark-Receipt-${vehicleNumber.replace(/\s+/g, '')}.pdf`);
   }
 
   return (

@@ -1,66 +1,45 @@
 /**
  * ParkingLayoutPage — rendered at "/app/parking" (see App.jsx). No extra role guard beyond the outer
  * `allowedRoles={['employee', 'manager']}` on "/app", so both employees and managers can view it.
- * This is the app's headline "digital twin" feature.
+ * This is the app's headline 3D Digital Twin feature.
  *
- * Purpose: an interactive, floor-by-floor visual map of every parking slot. Staff can switch floors,
- * click any slot to see its details, assign a walk-in vehicle to a slot, reserve a slot in advance,
- * or edit/check-out an already-parked vehicle — all via modals opened from this page. It also supports
- * being deep-linked from VehicleSearchPage (`/app/parking?floor=p2&slot=p2-B14`) to jump straight to
- * and briefly highlight a specific slot.
- *
- * Key dependencies:
- *   - useParking() from ParkingContext.jsx — `floors` is the live floor/slot layout; the actual
- *     mutations (assign/reserve/edit/exit) happen inside the child modal components, which each call
- *     into ParkingContext themselves (assignVehicle, reserveSlot, editVehicle, markExit, etc.).
- *   - react-router-dom's useSearchParams — reads/clears the `?floor=&slot=` deep-link params.
- *   - Child components: FloorTabs (floor switcher), ParkingLegend (color-key), ParkingGrid (the
- *     actual visual grid of slots), SlotDetailsPanel (side panel for the selected slot), and three
- *     modals: AssignVehicleModal, ReserveSlotModal, EditVehicleModal.
+ * Purpose: an interactive, realistic 3D mall parking garage experience with 3D models, smooth camera
+ * controls, visual modes (Realistic/Blueprint/Night), floor switching, and 3D car animations.
+ * Staff can switch floors, click any 3D slot for details, assign a walk-in vehicle, reserve a slot,
+ * or check-out an already-parked vehicle — all via connected modals. Supports being deep-linked
+ * (`/app/parking?floor=p2&slot=p2-B14`) to fly the 3D camera straight to that slot.
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiBox, FiGrid } from 'react-icons/fi';
 import { useParking } from '../context/ParkingContext';
 import FloorTabs from '../components/parking/FloorTabs';
 import ParkingLegend from '../components/parking/ParkingLegend';
 import ParkingGrid from '../components/parking/ParkingGrid';
+import ParkingGarageCanvas from '../components/parking3d/ParkingGarageCanvas';
 import SlotDetailsPanel from '../components/parking/SlotDetailsPanel';
 import AssignVehicleModal from '../components/parking/AssignVehicleModal';
 import ReserveSlotModal from '../components/parking/ReserveSlotModal';
 import EditVehicleModal from '../components/parking/EditVehicleModal';
 
 export default function ParkingLayoutPage() {
-  // floors: the live array of floor objects (each with its own `slots` array), from ParkingContext.
-  // syncedSlotIds: slot ids that just changed because another browser tab wrote to localStorage —
-  // passed straight through to ParkingGrid so the affected cell(s) briefly flash (see parking.css's
-  // .synced rule and ParkingSlotCell's isSynced prop). This is the visible, demoable proof of the
-  // cross-tab sync fix described in ParkingContext.jsx.
-  // vehicles: live vehicleId -> vehicle map, threaded down to ParkingGrid/ParkingSlotCell so each
-  // occupied slot can render an icon for the ACTUAL vehicle type parked there (car/bike/cycle),
-  // colored consistently per type — see ParkingSlotCell.jsx's VEHICLE_ICON/VEHICLE_ICON_COLOR maps.
   const { floors, vehicles, syncedSlotIds } = useParking();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeFloorId, setActiveFloorId] = useState(floors[0].id); // which floor tab is currently shown
-  const [selectedSlotId, setSelectedSlotId] = useState(null); // slot shown in the SlotDetailsPanel, if any
-  const [highlightedSlotId, setHighlightedSlotId] = useState(null); // slot to visually flash (deep-link target)
+  const [activeFloorId, setActiveFloorId] = useState(floors[0].id);
+  const [selectedSlotId, setSelectedSlotId] = useState(null);
+  const [highlightedSlotId, setHighlightedSlotId] = useState(null);
+  const [viewMode2D, setViewMode2D] = useState(false); // false = 3D Digital Twin (default), true = 2D Grid
 
-  // Each modal tracks its own open/closed state plus whatever context it needs (a preset slot to
-  // assign into, which slot to reserve, or which vehicle record to edit).
   const [assignModal, setAssignModal] = useState({ open: false, presetSlotId: null });
   const [reserveModal, setReserveModal] = useState({ open: false, slotId: null });
   const [editModal, setEditModal] = useState({ open: false, vehicle: null });
 
-  // Resolve the full floor object for whichever floor tab is active; falls back to the first floor
-  // if activeFloorId somehow doesn't match anything (e.g. stale id from an old deep link).
   const activeFloor = useMemo(
     () => floors.find((f) => f.id === activeFloorId) || floors[0],
     [floors, activeFloorId]
   );
 
   // Support deep-linking from vehicle search: /app/parking?floor=p2&slot=p2-B14
-  // Switches to the requested floor, selects + highlights the requested slot, and auto-clears the
-  // highlight (but not the selection) after 3 seconds so it doesn't flash forever.
   useEffect(() => {
     const floorParam = searchParams.get('floor');
     const slotParam = searchParams.get('slot');
@@ -68,25 +47,21 @@ export default function ParkingLayoutPage() {
     if (slotParam) {
       setHighlightedSlotId(slotParam);
       setSelectedSlotId(slotParam);
-      const timeout = setTimeout(() => setHighlightedSlotId(null), 3000);
+      const timeout = setTimeout(() => setHighlightedSlotId(null), 3500);
       return () => clearTimeout(timeout);
     }
     return undefined;
   }, [searchParams]);
 
-  // Clicking a slot in the grid opens/updates the details panel for that slot.
   function handleSelectSlot(slot) {
-    setSelectedSlotId(slot.id);
+    setSelectedSlotId(slot.id || slot.code);
   }
 
-  // Closing the details panel: clear the selection, and if the panel was opened via a `?slot=` deep
-  // link, also strip the query params so navigating away/back doesn't immediately reopen it.
   function handleClosePanel() {
     setSelectedSlotId(null);
     if (searchParams.get('slot')) setSearchParams({});
   }
 
-  // Quick counts for the active floor only (not mall-wide), shown in the summary strip above the grid.
   const occupiedCount = activeFloor.slots.filter((s) => s.status === 'occupied').length;
   const availableCount = activeFloor.slots.filter((s) => s.status === 'available').length;
   const reservedCount = activeFloor.slots.filter((s) => s.status === 'reserved').length;
@@ -94,39 +69,84 @@ export default function ParkingLayoutPage() {
   return (
     <div className="parking-page">
       <div className="twin-page-header">
-        <span className="twin-eyebrow"><span className="twin-live-dot" aria-hidden="true" /> Live Digital Twin</span>
-        <h2>Parking layout</h2>
-        <p>Every slot across all floors, updated in real time — click a slot for details, or assign/reserve directly from the grid.</p>
+        <span className="twin-eyebrow">
+          <span className="twin-live-dot" aria-hidden="true" /> Live 3D Digital Twin
+        </span>
+        <h2>Realistic 3D Mall Parking Garage</h2>
+        <p>
+          Interactive 3D environment across all floors — orbit, zoom, click slots for details, assign/reserve directly, or inspect vehicle digital twins in real time.
+        </p>
       </div>
-      <div className="parking-toolbar">
+
+      <div className="parking-toolbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <FloorTabs floors={floors} activeFloorId={activeFloorId} onChange={setActiveFloorId} />
-        <div className="parking-toolbar-actions">
+
+        <div className="parking-toolbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* 3D vs 2D Toggle Switch */}
+          <div
+            style={{
+              display: 'inline-flex',
+              background: 'var(--surface-2, rgba(255,255,255,0.06))',
+              borderRadius: '12px',
+              padding: '3px',
+              border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
+            }}
+          >
+            <button
+              onClick={() => setViewMode2D(false)}
+              className={`btn btn-sm ${!viewMode2D ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '9px' }}
+            >
+              <FiBox size={15} /> 3D Digital Twin
+            </button>
+            <button
+              onClick={() => setViewMode2D(true)}
+              className={`btn btn-sm ${viewMode2D ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '9px' }}
+            >
+              <FiGrid size={15} /> 2D Grid
+            </button>
+          </div>
+
           <button className="btn btn-primary" onClick={() => setAssignModal({ open: true, presetSlotId: null })}>
             <FiPlus size={16} /> Assign Vehicle
           </button>
         </div>
       </div>
 
-      <div className="parking-floor-summary">
-        <span><strong>{availableCount}</strong> available</span>
-        <span><strong>{occupiedCount}</strong> occupied</span>
-        <span><strong>{reservedCount}</strong> reserved</span>
-        <ParkingLegend />
-      </div>
-
-      <div className="parking-canvas surface-card">
-        <ParkingGrid
-          floor={activeFloor}
+      {viewMode2D ? (
+        <>
+          <div className="parking-floor-summary">
+            <span><strong>{availableCount}</strong> available</span>
+            <span><strong>{occupiedCount}</strong> occupied</span>
+            <span><strong>{reservedCount}</strong> reserved</span>
+            <ParkingLegend />
+          </div>
+          <div className="parking-canvas surface-card">
+            <ParkingGrid
+              floor={activeFloor}
+              vehicles={vehicles}
+              selectedSlotId={selectedSlotId}
+              highlightedSlotId={highlightedSlotId}
+              syncedSlotIds={syncedSlotIds}
+              onSelectSlot={handleSelectSlot}
+            />
+          </div>
+        </>
+      ) : (
+        /* 3D Interactive Canvas View */
+        <ParkingGarageCanvas
+          floors={floors}
+          activeFloorId={activeFloorId}
+          onChangeFloor={setActiveFloorId}
           vehicles={vehicles}
           selectedSlotId={selectedSlotId}
           highlightedSlotId={highlightedSlotId}
-          syncedSlotIds={syncedSlotIds}
           onSelectSlot={handleSelectSlot}
         />
-      </div>
+      )}
 
-      {/* Side panel showing details for whichever slot is selected; null slotId means it renders closed/empty.
-          Its callbacks let it request opening the assign/reserve/edit modals with the right context. */}
+      {/* Side panel showing details for whichever slot is selected */}
       <SlotDetailsPanel
         slotId={selectedSlotId}
         onClose={handleClosePanel}
@@ -135,7 +155,6 @@ export default function ParkingLayoutPage() {
         onOpenEdit={(vehicle) => setEditModal({ open: true, vehicle })}
       />
 
-      {/* On successful assignment, select the newly-assigned slot so the details panel updates to show it */}
       <AssignVehicleModal
         open={assignModal.open}
         presetSlotId={assignModal.presetSlotId}
@@ -143,7 +162,6 @@ export default function ParkingLayoutPage() {
         onAssigned={(vehicle) => setSelectedSlotId(vehicle.slotId)}
       />
 
-      {/* Falls back to the currently-selected slot if the modal was opened without an explicit slotId */}
       <ReserveSlotModal
         open={reserveModal.open}
         slotId={reserveModal.slotId || selectedSlotId}

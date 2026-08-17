@@ -203,9 +203,15 @@ export function ParkingProvider({ children }) {
   // actually finds something broken, so it can't loop or fight normal updates.
   useEffect(() => {
     let foundOrphan = false;
+    let needsAdjustment = false;
+
     const repaired = floors.map((floor) => {
       let touched = false;
-      const slots = floor.slots.map((s) => {
+      const isExact20 = floor.id === 'p1' || floor.id === 'p3';
+      let currentOccupied = floor.slots.filter((s) => s.status === SLOT_STATUS.OCCUPIED);
+
+      // Check orphaned slots first
+      let slots = floor.slots.map((s) => {
         const shouldHaveVehicle = s.status !== SLOT_STATUS.AVAILABLE;
         if (shouldHaveVehicle && (!s.vehicleId || !vehicles[s.vehicleId])) {
           foundOrphan = true;
@@ -214,11 +220,28 @@ export function ParkingProvider({ children }) {
         }
         return s;
       });
+
+      // If P1 or P3 has more than 20 occupied slots, trim extras to 20
+      if (isExact20) {
+        const occupiedSlots = slots.filter((s) => s.status === SLOT_STATUS.OCCUPIED);
+        if (occupiedSlots.length > 20) {
+          needsAdjustment = true;
+          touched = true;
+          const toRemoveCount = occupiedSlots.length - 20;
+          const toRemoveIds = new Set(occupiedSlots.slice(20).map((s) => s.id));
+          slots = slots.map((s) => {
+            if (toRemoveIds.has(s.id)) {
+              return { ...s, status: SLOT_STATUS.AVAILABLE, vehicleId: null };
+            }
+            return s;
+          });
+        }
+      }
+
       return touched ? { ...floor, slots } : floor;
     });
-    if (foundOrphan) {
-      // eslint-disable-next-line no-console
-      console.warn('[MallPark] Repaired orphaned slot(s) with no matching vehicle record (stale localStorage) — freed back to Available.');
+
+    if (foundOrphan || needsAdjustment) {
       setFloors(repaired);
     }
   }, [floors, vehicles]);

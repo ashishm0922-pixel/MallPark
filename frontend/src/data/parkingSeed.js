@@ -120,30 +120,56 @@ function makeVehicleForSlot({ floorId, slotId, forceEv, forceCycle, forceStatus,
  * floor is hard-capped at MAX_OCCUPANCY_RATIO (70%) so the mall never reads as "100% full."
  */
 export function buildInitialParkingState() {
-  // Accumulates every generated vehicle by id, mirroring the shape of the
-  // `vehicles` state in ParkingContext (a lookup map, not an array).
   const vehicles = {};
   const floors = FLOORS.map((floor) => {
-    // Ground stays busiest, P1 moderate, P2 busy-but-not-full, P3 quiet — all capped below 70%.
-    // Look up this floor's target occupancy fraction by id; unknown floor
-    // ids fall back to 50% via the `?? 0.5` default.
-    const rawTarget = { ground: 0.62, p1: 0.55, p2: 0.66, p3: 0.4 }[floor.id] ?? 0.5;
-    // Safety clamp: even if rawTarget were ever edited above 0.7, this
-    // guarantees no floor's seed data can exceed the global occupancy cap.
+    const isExact20 = floor.id === 'p1' || floor.id === 'p3';
+    const rawTarget = { ground: 0.62, p1: 0.20, p2: 0.66, p3: 0.20 }[floor.id] ?? 0.5;
     const occupancyTarget = Math.min(rawTarget, MAX_OCCUPANCY_RATIO);
     const reservedTarget = RESERVED_SHARE;
 
     const slots = [];
+    const allSlotPositions = [];
+
     ROWS.forEach((row) => {
       for (let number = 1; number <= SLOTS_PER_ROW; number += 1) {
         const type = slotType(row, number, floor.id);
         const id = `${floor.id}-${row}${number}`;
-        // Single random roll in [0, 1) decides this slot's fate: a "slice"
-        // of the [0, occupancyTarget) range means occupied, the next slice
-        // up to occupancyTarget + reservedTarget means reserved, and
-        // anything above that (the remaining probability mass) stays
-        // available. This is the same weighted-range technique as
-        // weightedVehicleType() above, just with 3 outcomes instead of 6.
+        allSlotPositions.push({ id, floorId: floor.id, row, number, code: `${row}${number}`, type });
+      }
+    });
+
+    if (isExact20) {
+      // Shuffle slot positions and pick exactly 20 slots to occupy
+      const shuffled = [...allSlotPositions].sort(() => Math.random() - 0.5);
+      const occupiedIds = new Set(shuffled.slice(0, 20).map((s) => s.id));
+      const reservedIds = new Set(shuffled.slice(20, 23).map((s) => s.id));
+
+      allSlotPositions.forEach((s) => {
+        let status = SLOT_STATUS.AVAILABLE;
+        let vehicleId = null;
+
+        if (occupiedIds.has(s.id)) {
+          status = SLOT_STATUS.OCCUPIED;
+          const vehicle = makeVehicleForSlot({
+            floorId: floor.id,
+            slotId: s.id,
+            forceEv: s.type === 'ev' && Math.random() < 0.7,
+            forceCycle: s.type === 'cycle',
+          });
+          vehicles[vehicle.id] = vehicle;
+          vehicleId = vehicle.id;
+        } else if (reservedIds.has(s.id)) {
+          status = SLOT_STATUS.RESERVED;
+          const vehicle = makeVehicleForSlot({ floorId: floor.id, slotId: s.id, forceStatus: 'reserved' });
+          vehicle.arrivalTime = null;
+          vehicles[vehicle.id] = vehicle;
+          vehicleId = vehicle.id;
+        }
+
+        slots.push({ ...s, status, vehicleId });
+      });
+    } else {
+      allSlotPositions.forEach((s) => {
         const roll = Math.random();
         let status = SLOT_STATUS.AVAILABLE;
         if (roll < occupancyTarget) status = SLOT_STATUS.OCCUPIED;
@@ -151,43 +177,24 @@ export function buildInitialParkingState() {
 
         let vehicleId = null;
         if (status === SLOT_STATUS.OCCUPIED) {
-          // EV-type slots have a 70% chance of actually being force-filled
-          // with an EV vehicle (not guaranteed, so occasionally a non-EV
-          // vehicle can be shown parked in an EV bay too, which still looks
-          // realistic). Cycle-type slots, by contrast, are ALWAYS force-filled
-          // with a Cycle when occupied (100%, not probabilistic) — these are
-          // narrow, dedicated cycle stands, not general parking that could
-          // plausibly hold a car instead.
           const vehicle = makeVehicleForSlot({
             floorId: floor.id,
-            slotId: id,
-            forceEv: type === 'ev' && Math.random() < 0.7,
-            forceCycle: type === 'cycle',
+            slotId: s.id,
+            forceEv: s.type === 'ev' && Math.random() < 0.7,
+            forceCycle: s.type === 'cycle',
           });
           vehicles[vehicle.id] = vehicle;
           vehicleId = vehicle.id;
         } else if (status === SLOT_STATUS.RESERVED) {
-          const vehicle = makeVehicleForSlot({ floorId: floor.id, slotId: id, forceStatus: 'reserved' });
-          // Reserved vehicles haven't arrived yet, so clear the arrival
-          // time makeVehicleForSlot set by default — it'll be filled in for
-          // real when the reservation is checked in.
+          const vehicle = makeVehicleForSlot({ floorId: floor.id, slotId: s.id, forceStatus: 'reserved' });
           vehicle.arrivalTime = null;
           vehicles[vehicle.id] = vehicle;
           vehicleId = vehicle.id;
         }
 
-        slots.push({
-          id,
-          floorId: floor.id,
-          row,
-          number,
-          code: `${row}${number}`,
-          type,
-          status,
-          vehicleId,
-        });
-      }
-    });
+        slots.push({ ...s, status, vehicleId });
+      });
+    }
 
     return { ...floor, slots };
   });
